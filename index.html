@@ -6,26 +6,90 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ETHWIN · 业绩观摩</title>
 <link rel="icon" href="./ethwin-brand.png?v=1" type="image/png"><link rel="apple-touch-icon" href="./ethwin-brand.png?v=1">
-<link rel="stylesheet" href="style.css?v=observer-v6"><script defer src="snapshot.js"></script><script defer src="app.js?v=observer-v6"></script>
+<link rel="stylesheet" href="style.css?v=observer-v19"><script defer src="snapshot.js"></script><script defer src="history.js"></script><script defer src="replay.js?v=10"></script><script defer src="app.js?v=observer-v19"></script>
 </head>
 <body><div class="shell">
 <header class="topbar">
-<a class="brand" href="./" aria-label="ETHWIN 观摩站"><img src="./ethwin-brand.png?v=1" alt="" width="46" height="46"><strong>ETHWIN</strong><span class="brand-line">业绩观摩</span></a>
-<nav class="account-tabs" aria-label="账户类型"><button type="button" data-account="live" aria-pressed="true">实盘账户</button><button type="button" data-account="paper" aria-pressed="false">纸面账户</button></nav>
-<div class="readonly">◉ 公开 · 只读</div>
+<a class="brand" href="./" aria-label="ETHWIN 观摩站"><img src="./ethwin-brand.png?v=1" alt="" width="40" height="40"><strong>ETHWIN</strong><span class="brand-line">业绩观摩</span></a>
+<button class="contact-author" id="contact-open" type="button" aria-haspopup="dialog">联系作者</button>
+<nav class="account-tabs" aria-label="账户类型"><button type="button" data-account="live" aria-pressed="true">实盘</button><button type="button" data-account="paper" aria-pressed="false">纸面回测</button></nav>
+<div class="tools"><span class="sync" role="status"><i id="status-dot"></i><span id="source-status"></span> <span id="source-date"></span></span>
+<button id="method-open" aria-label="数据口径" title="数据口径"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.3"/></svg></button></div>
 </header>
 <main>
-<div class="intro"><div><div class="eyebrow"><span class="dot" id="status-dot"></span><span id="source-status">等待数据</span> <span>|</span> <span id="source-date">—</span></div><h1 id="account-title">实盘账户</h1><p id="account-description">已结算业绩 · 独立观察视图</p></div><div class="session-label" id="account-badge">LIVE / 实盘记录</div></div>
-<div class="toolbar">
-<div class="controls"><span>记录范围</span><div class="segmented" aria-label="历史范围"><button type="button" data-range="default" id="default-range" aria-pressed="true">12/25 起</button><button type="button" data-range="all" aria-pressed="false">全部</button><button type="button" data-range="today" aria-pressed="false">今天</button><button type="button" data-range="24h" aria-pressed="false">24h</button><button type="button" data-range="7" aria-pressed="false">7天</button><button type="button" data-range="30" aria-pressed="false">30天</button></div></div>
-<div class="controls" id="paper-horizons" hidden><span>纸面周期</span><div class="segmented" aria-label="纸面结算周期"><button type="button" data-horizon="all" aria-pressed="true">全部</button><button type="button" data-horizon="5" aria-pressed="false">5分钟</button><button type="button" data-horizon="15" aria-pressed="false">15分钟</button></div></div>
-<button class="subtle" id="method-open" type="button">数据口径 ⓘ</button>
-</div>
+<div class="toolbar"><div class="line"><h1 id="account-title">实盘账户</h1><span id="account-description"></span></div><a id="jump-compare" href="#comparison" hidden>同期订单胜负差异 ↓</a>
+<div class="key" aria-label="蓝涨红跌"><span class="up">↑ 看涨</span><span class="down">↓ 看跌</span></div></div>
+
+
 <section class="overview" aria-label="账户概览">
-<article class="hero card console-hero"><div class="console-line"><h2 id="curve-title">累计净收益</h2></div><div class="console-value"><strong id="roi">—</strong> USDT<span id="return-denominator" class="console-rate" hidden></span></div><div class="console-meta"><span id="coverage">—</span><i></i><span id="history-count">—</span><i></i><span id="curve-dd">最大回撤 —</span></div><div id="chart" role="img" aria-label="逐笔累计净收益折线图"></div></article>
-<article class="card account-card"><div class="section-head"><div><h2>账户结算概况</h2><p id="range-label">全部记录</p></div><span class="pill muted">已结算</span></div><div class="account-primary"><strong id="winrate">—</strong><span>胜率 · 不计平局</span></div><div class="ring-row"><div class="ring" id="ring"><div><strong id="ring-count">—</strong><small>已结算笔数</small></div></div><div class="ring-legend"><div><i class="win-dot"></i> 盈利 <b id="wins">—</b></div><div><i class="loss-dot"></i> 亏损 <b id="losses">—</b></div><div><i class="tie-dot"></i> 平局 <b id="ties">—</b></div></div></div><div class="account-money"><div><span id="principal-label">估算起始本金</span><strong id="principal">—</strong></div><div><span>累计净收益 · 筛选区间</span><strong id="net-pnl">—</strong></div><div><span>当前权益 · 全账户</span><strong id="equity">—</strong></div></div><p class="table-foot">实盘本金为区间估算起始权益（未校正出入金）；当前权益为全账户。</p></article>
+<article class="hero card">
+<svg class="wave" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220" preserveAspectRatio="none"><defs><linearGradient id="g"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#97bbff" stop-opacity=".44"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M0 68 C220 270 340 -80 620 106" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 72 C220 264 340 -72 620 102" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 76 C220 258 340 -64 620 98" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 80 C220 252 340 -56 620 94" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 84 C220 246 340 -48 620 90" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 88 C220 240 340 -40 620 86" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 92 C220 234 340 -32 620 82" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 96 C220 228 340 -24 620 78" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 100 C220 222 340 -16 620 74" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 104 C220 216 340 -8 620 70" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 108 C220 210 340 0 620 66" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 112 C220 204 340 8 620 62" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 116 C220 198 340 16 620 58" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 120 C220 192 340 24 620 54" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 124 C220 186 340 32 620 50" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 128 C220 180 340 40 620 46" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 132 C220 174 340 48 620 42" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 136 C220 168 340 56 620 38" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 140 C220 162 340 64 620 34" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 144 C220 156 340 72 620 30" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 148 C220 150 340 80 620 26" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 152 C220 144 340 88 620 22" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 156 C220 138 340 96 620 18" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 160 C220 132 340 104 620 14" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 164 C220 126 340 112 620 10" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 168 C220 120 340 120 620 6" fill="none" stroke="url(#g)" stroke-width=".9"/><path d="M0 172 C220 114 340 128 620 2" fill="none" stroke="url(#g)" stroke-width=".9"/></svg>
+<div class="line"><h2 id="curve-title">累计净收益</h2><div class="segmented" aria-label="历史范围"><button type="button" id="sync-range" data-range="sync" aria-pressed="false" hidden>实盘同期</button><button type="button" data-range="default" id="default-range" aria-pressed="true">12/25 起</button><button type="button" data-range="all" aria-pressed="false">全部</button><button type="button" data-range="today" aria-pressed="false">今天</button><button type="button" data-range="24h" aria-pressed="false">24h</button><button type="button" data-range="7" aria-pressed="false">7天</button><button type="button" data-range="30" aria-pressed="false">30天</button></div></div>
+<div class="value"><strong id="roi">—</strong> USDT<span id="return-denominator" hidden></span></div>
+<div class="meta"><span id="coverage"></span><i></i><span id="history-count"></span><i></i><span id="curve-dd"></span></div>
+<div id="chart" role="img" aria-label="逐笔累计净收益折线图"></div>
+</article>
+<article class="card account">
+<div class="line"><h2 id="equity-title">当前权益</h2><span id="asof"></span></div>
+<div class="value"><strong id="equity">—</strong> USDT</div>
+<p id="funding-note" class="funding-note">2026 年 12 月 29 日 14:00，实盘资金由 200 U 调整为 1,000 U。区间估算本金和收益率尚未校正这次资金调整。</p>
+<div class="stats"><div><span id="principal-label">区间估算本金</span><b id="principal"></b></div><div>已结算笔数<b id="ring-count"></b></div></div>
+<div class="performance">
+<div id="ring"><div><b id="winrate">—</b>胜率</div></div>
+<div id="legend"><div><span>盈利</span><b id="wins"></b></div><div><span>亏损</span><b id="losses"></b></div><div><span>平局</span><b id="ties"></b></div></div>
+</div>
+</article>
 </section>
-<section class="card records" aria-labelledby="bt-title"><div class="section-head"><div><h2 id="bt-title">各策略近 7 天回测 / 实盘表现</h2><p id="bt-status">等待回测快照</p></div><span class="pill muted">同为 7 天，各自独立来源</span></div><div class="table-scroll"><table><thead><tr><th>策略</th><th>回测笔数</th><th>回测胜率</th><th>回测收益率</th><th>回测最大回撤</th><th>实盘笔数</th><th>实盘胜率</th><th>实盘净收益</th><th>实盘投入回报率</th></tr></thead><tbody id="bt-body"></tbody></table></div><p class="table-foot">回测使用统一模拟本金 100 USDT、固定投入 5 USDT 的控制台统计口径，不是实盘仓位；实盘按真实历史结算订单及策略归因统计，投入回报率以已结算投入为分母，和回测收益率分母不同。</p></section>
+<section class="card records console-orders" id="today-orders" aria-labelledby="today-orders-title"><div class="section-head"><div><h2 id="today-orders-title">今日订单</h2><p id="today-orders-count"></p></div></div><div class="table-scroll"><table class="orders-table"><thead><tr><th>开仓时间</th><th>策略</th><th>方向</th><th>金额 (USDT)</th><th>开仓价</th><th>结算价</th><th>结果</th><th>净收益 (USDT)</th></tr></thead><tbody id="today-orders-body"></tbody></table></div></section>
+<section id="paperBar" hidden aria-label="静态回测参数">
+  <details id="paper-config" open><summary>回测参数 <span id="paper-config-text"></span></summary>
+  <div class="paper-line">
+    <label>开始时间<input type="datetime-local" id="paperStart" required></label>
+    <label>结束时间<input type="datetime-local" id="paperEnd" required></label>
+    <label>初始资金 (U)<input type="number" id="paperInitial" min="5" max="10000000" step="0.01" required></label>
+    <label>总敞口上限 (U)<input type="number" id="paperCap" min="0" max="10000000" step="0.01" value="0" required></label>
+  </div>
+  <div class="paper-line">
+    <div class="paper-strategies" role="group" aria-label="选择策略">
+      <label><input type="checkbox" data-strategy="A" checked>周度ET开盘</label>
+      <label><input type="checkbox" data-strategy="B" checked>5m收盘模型</label>
+      <label><input type="checkbox" data-strategy="C" checked>盘口优势</label>
+      <label>周期<select id="paperQeffHorizon" aria-label="盘口优势周期"><option value="15">15m</option><option value="5">5m</option></select></label>
+    </div>
+    <label>注额方式<select id="paperMode"><option value="percent">按账户权益</option><option value="fixed">固定金额</option></select></label>
+    <label><span id="stake-label">权益比例 (%)</span><input id="paperStake" type="number" min="0.01" max="100" step="0.01" required value="1"></label>
+    <div class="paper-buttons"><button id="paperApply">开始回测</button><button id="paperReset">重置</button></div>
+  </div>
+  </details>
+  <p id="paper-sample"></p>
+  <p id="paper-feedback" role="status"></p>
+</section>
+<section class="strategy-discovery" id="strategy-discovery" aria-labelledby="strategy-heading">
+ <div class="discovery-heading"><div><h2 id="strategy-heading">发现策略</h2><p>查看近期实盘表现，选择策略了解详情或开始回测</p></div><span id="strategy-asof"></span></div>
+ <div id="strategy-cards" class="strategy-grid"></div>
+</section>
+<section class="card records" id="comparison" hidden aria-labelledby="comparison-title">
+ <div class="section-head"><div><h2 id="comparison-title">同期订单胜负差异</h2><p id="comparison-period"></p></div>
+ <button id="same-window" type="button">按实盘区间重跑</button></div>
+ <div class="compare-stats" id="compare-stats"></div>
+ <div class="paired-chart-section"><h3>同期配对订单累计净收益</h3><p id="paired-chart-note"></p><div id="paired-chart" role="img" aria-label="实盘和回测配对订单累计净收益曲线"></div><div class="paired-legend"><span>● 实盘</span><span>● 回测</span></div></div>
+ <p id="diff-accounting"></p>
+ <div class="compare-tools">
+  <select id="diff-strategy" aria-label="按策略筛选差异"><option value="">全部策略</option></select>
+ </div>
+ <div class="table-scroll" tabindex="0"><table id="compare-table"><thead><tr><th>开仓时间</th><th>策略</th><th>胜负对照</th><th>实盘方向 / 注额</th><th>回测方向 / 注额</th><th>实盘盈亏</th><th>回测盈亏</th><th>差额 (U)</th></tr></thead><tbody id="diff-body"></tbody></table></div>
+ <div class="orders-footer"><span id="diff-count"></span><button class="console-pager" id="diff-prev" aria-label="差异上一页">‹</button><span id="diff-page"></span><button class="console-pager" id="diff-next" aria-label="差异下一页">›</button></div>
+ <details class="table-foot" id="diff-help"><summary>匹配规则与数据范围</summary><p id="diff-coverage"></p>
+ <p>“实盘同期”使用实盘页选择的时间范围，限于历史样本和实盘共同覆盖的部分，仅纳入开仓、结算均在区间内的所选策略订单。同一策略、同一开仓周期且开仓相差不超过 120 秒，优先同方向和时间最近的订单，每笔最多匹配一次。盘口优势的实盘周期未单独披露，只按所选回测周期核对。只统计同一配对中一方赢、一方输的订单。差额为这些订单的实盘净收益减去回测净收益。</p></details>
+</section>
+<dialog id="diff-dialog" aria-label="订单差异详情"><div class="section-head"><h2>订单差异详情</h2><button id="diff-close" type="button">关闭 ×</button></div><p id="diff-reason"></p><div id="diff-fields"></div></dialog>
+<section class="card records" id="paper-results" hidden aria-label="回测策略拆分">
+  <div class="section-head"><div><h2>策略拆分</h2><p id="replay-summary"></p></div><span id="replay-peak" class="pill"></span></div>
+  <div class="table-scroll" tabindex="0"><table><thead><tr><th>策略</th><th>样本</th><th>模拟成交</th><th>资金不足</th><th>超出敞口</th><th>胜率</th><th>净收益 (USDT)</th></tr></thead><tbody id="replay-body"></tbody></table></div>
+  <p class="table-foot" id="replay-note"></p>
+</section>
+
+<section class="card records" id="live-compare" aria-labelledby="bt-title"><div class="section-head"><div><h2 id="bt-title">近 7 天策略表现</h2><p id="bt-status">等待回测快照</p></div><span class="pill muted">回测与实盘分列</span></div><div class="table-scroll" tabindex="0"><table><thead><tr><th>策略</th><th>回测笔数</th><th>回测胜率</th><th>回测收益率</th><th>回测最大回撤</th><th>实盘笔数</th><th>实盘胜率</th><th>实盘净收益</th><th>实盘投入回报率</th></tr></thead><tbody id="bt-body"></tbody></table></div><p class="table-foot">回测使用统一模拟本金 100 USDT、固定投入 5 USDT 的控制台统计口径，不是实盘仓位；实盘按真实历史结算订单及策略归因统计，投入回报率以已结算投入为分母，和回测收益率分母不同。</p></section>
 <section class="metric-grid" aria-label="区间统计">
 <article class="card metric"><span>结算日数</span><strong id="days">—</strong><small>有结算记录的日期</small></article>
 <article class="card metric"><span>盈利日 / 亏损日</span><strong id="profit-days">—</strong><small>按当日净投入回报判断</small></article>
@@ -33,10 +97,13 @@
 <article class="card metric"><span>最差日回报</span><strong id="worst-day">—</strong><small id="worst-date">—</small></article>
 </section>
 <section class="card risk-card risk-full" aria-label="表现与波动"><div class="section-head"><div><h2>表现与波动</h2><p>当前筛选区间 · 按有结算记录的日期统计交易笔数</p></div><span class="pill muted">风险观察</span></div><div class="risk-grid"><div class="risk-row"><span>最大回撤</span><strong id="drawback">—</strong><small id="drawback-money">—</small></div><div class="risk-row"><span>最多交易笔数 / 日</span><strong id="max-count">—</strong></div><div class="risk-row"><span>平均交易笔数 / 日</span><strong id="avg-count">—</strong></div><div class="risk-row"><span>最少交易笔数 / 日</span><strong id="min-count">—</strong></div></div><p class="warning">业绩仅反映现有已结算记录，不能保证未来表现。笔数统计不含无结算日。</p></section>
-<section class="card records" aria-labelledby="records-title"><div class="section-head"><div><h2 id="records-title">结算记录</h2><p>按日补充统计 · 逐笔订单详见下方</p></div><button type="button" id="sort-date" class="subtle" aria-pressed="false">日期 ↓</button></div><div class="table-scroll"><table><thead><tr><th scope="col">结算日期</th><th scope="col">结算笔数</th><th scope="col">盈利</th><th scope="col">亏损</th><th scope="col">平局</th><th scope="col">胜率</th><th scope="col">日投入回报率</th><th scope="col">累计收益率</th></tr></thead><tbody id="daily-body"></tbody></table></div><p class="table-foot" id="record-count">—</p></section>
-<section class="card records console-orders" aria-labelledby="orders-title"><div class="console-line console-actions"><h2 id="orders-title">订单记录 <span id="orders-count">0</span></h2><div class="console-switch" aria-label="订单状态"><button type="button" data-order-filter="all" aria-pressed="true">全部</button><button type="button" data-order-filter="wins" aria-pressed="false">盈利</button><button type="button" data-order-filter="losses" aria-pressed="false">亏损</button></div><select id="order-side" aria-label="方向"><option value="">全部方向</option><option value="UP">看涨</option><option value="DOWN">看跌</option></select></div><div class="table-scroll"><table class="orders-table"><thead><tr><th>开仓时间 ↓</th><th>策略</th><th>方向</th><th>金额 (USDT)</th><th>开仓价</th><th>结算价</th><th>状态</th><th>净收益 (USDT)</th><th id="paper-match-column">是否与纸面一致</th><th></th></tr></thead><tbody id="orders-body"></tbody></table></div><div class="orders-footer"><span id="orders-total">共 0 笔</span><button class="console-pager" id="orders-prev" type="button" aria-label="上一页">‹</button><span id="orders-page">1 / 1</span><button class="console-pager" id="orders-next" type="button" aria-label="下一页">›</button></div></section>
-<section class="privacy-note"><strong>观摩边界</strong><p>本页面使用预先脱敏的结算统计快照，独立于管理后台。没有订单提交、账户控制、策略设置、实时信号、交易接口或凭证。仅公开已结算订单及账户业绩，不公开订单标识、实时信号、匹配依据、报价特征、模型参数或源码。实盘与纸面严格分开，纸面表现不是实际收益。</p></section>
+<section class="card records" aria-labelledby="records-title"><div class="section-head"><div><h2 id="records-title">结算记录</h2><p>按北京时间统计每日已结算订单</p></div><button type="button" id="sort-date" class="subtle" aria-pressed="false">日期 ↓</button></div><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">结算日期</th><th scope="col">结算笔数</th><th scope="col">盈利</th><th scope="col">亏损</th><th scope="col">平局</th><th scope="col">胜率</th><th scope="col">日投入回报率</th><th scope="col">累计收益率</th></tr></thead><tbody id="daily-body"></tbody></table></div><p class="table-foot" id="record-count">—</p></section>
+
+<section class="privacy-note"><strong>只读观摩</strong><p>实盘仅展示已结算订单，纸面回测在浏览器内使用控制台导出的脱敏历史样本，历史业绩不代表未来表现。</p></section>
+<section class="card records console-orders" aria-labelledby="orders-title"><div class="console-line console-actions"><h2 id="orders-title"><span id="order-kind">订单记录</span> <span id="orders-count">0</span></h2><div class="console-switch" aria-label="订单盈亏"><button type="button" data-order-filter="all" aria-pressed="true">全部</button><button type="button" data-order-filter="wins" aria-pressed="false">盈利</button><button type="button" data-order-filter="losses" aria-pressed="false">亏损</button></div><select id="order-side" aria-label="方向"><option value="">全部方向</option><option value="UP">看涨</option><option value="DOWN">看跌</option></select></div><div class="table-scroll"><table class="orders-table"><thead><tr><th>开仓时间 ↓</th><th>策略</th><th>方向</th><th>金额 (USDT)</th><th>开仓价</th><th>结算价</th><th>状态</th><th>净收益 (USDT)</th><th id="paper-match-column">与本次回测</th><th></th></tr></thead><tbody id="orders-body"></tbody></table></div><div class="orders-footer"><span id="orders-total">共 0 笔</span><button class="console-pager" id="orders-prev" type="button" aria-label="上一页">‹</button><span id="orders-page">1 / 1</span><button class="console-pager" id="orders-next" type="button" aria-label="下一页">›</button></div></section>
 </main><footer><span>ETHWIN · 业绩观摩</span><span>只读结算快照 / 非投资建议</span></footer></div>
-<dialog id="method"><div class="section-head"><h2>数据口径</h2><button type="button" id="method-close" class="subtle">关闭 ×</button></div><dl><dt>累计收益率</dt><dd>累计已结算净收益除以起始本金；首图累计净收益按每笔结算时间排列，如控制台。纸面使用纸面初始本金；实盘使用控制台同口径的估算起始权益（当前权益减去累计已实现盈亏），未单独校正出入金；不等同于审计净值收益率。无可确认本金时不绘制，纸面分周期为对共同本金的收益贡献。</dd><dt>投入回报率</dt><dd>已结算净收益 ÷ 已结算投入本金；累计回报率使用从记录开始的累计投入作分母，并非以账户净值为分母。</dd><dt>胜率</dt><dd>盈利笔数 ÷（盈利笔数 + 亏损笔数）；平局参与结算笔数统计但不计入胜率。</dd><dt>最大回撤</dt><dd>与控制台口径一致：逐笔累计净收益自峰值到谷值的最大回落金额，除以区间最高估算权益。交易笔数按有结算订单的日期计算。</dd><dt>同步和数据限制</dt><dd>权益为全账户快照，净收益及实盘估算本金随区间调整；默认实盘从北京时间 2026-12-25 00:00 起；逐笔曲线按结算时间累计，订单展示开仓/结算时间、策略、方向、投入、价格及盈亏，但不公开订单 ID、未结算订单、信号或模型参数。“未标注策略”表示无法确认归因。纸面为模拟，实盘为已结算真实账户记录。</dd></dl></dialog>
-<dialog id="order-detail"><div class="section-head"><h2>订单详情</h2><button type="button" class="subtle" id="order-close">关闭 ×</button></div><dl id="order-detail-body"></dl></dialog>
+<dialog id="method" aria-label="数据口径"><div class="section-head"><h2>数据口径</h2><button type="button" id="method-close" class="subtle">关闭 ×</button></div><dl><dt>静态回测</dt><dd>与控制台共用历史回测规则，使用控制台导出的脱敏历史信号，仅纳入开仓和结算均在区间内的已结束样本，剔除休市时段。按北京时间开仓顺序重算，先结算到期订单，再检查可用资金和总敞口。同一时刻依次处理盘口优势、周度ET开盘、5m收盘模型。盈利按注额的 80% 计算，亏损扣除注额，平局返还。只在本页计算，不同步控制台。包含资金和敞口筛选前的候选记录。没有可靠结算结果的记录不参与回测。</dd><dt>累计收益率</dt><dd>累计已结算净收益除以起始本金；首图累计净收益按每笔结算时间排列，如控制台。静态回测使用所填初始资金；实盘使用控制台同口径的估算起始权益（当前权益减去累计已实现盈亏），未单独校正出入金；不等同于审计净值收益率。无可确认本金时不绘制，回测按所选策略共用一份本金。</dd><dt>投入回报率</dt><dd>已结算净收益 ÷ 已结算投入本金；累计回报率使用从记录开始的累计投入作分母，并非以账户净值为分母。</dd><dt>胜率</dt><dd>盈利笔数 ÷（盈利笔数 + 亏损笔数）；平局参与结算笔数统计但不计入胜率。</dd><dt>最大回撤</dt><dd>与控制台口径一致：逐笔累计净收益自峰值到谷值的最大回落金额，除以区间最高估算权益。交易笔数按有结算订单的日期计算。</dd><dt>同步和数据限制</dt><dd>权益为全账户快照，净收益及实盘估算本金随区间调整；默认实盘从北京时间 2026-12-25 00:00 起；逐笔曲线按结算时间累计，订单展示开仓/结算时间、策略、方向、投入、价格及盈亏，但不公开订单 ID、未结算订单、实时信号或模型参数。“未标注策略”表示无法确认归因。回测仅为历史模拟，实盘为已结算真实账户记录。</dd></dl></dialog>
+<dialog id="contact-dialog" aria-labelledby="contact-title"><div class="section-head"><h2 id="contact-title">联系作者</h2><button type="button" id="contact-close">关闭 ×</button></div><div class="contact-details"><div><span>QQ</span><strong>752465849</strong></div><div><span>电话</span><a href="tel:17687141335">17687141335</a></div></div></dialog>
+<dialog id="order-detail" aria-label="订单详情"><div class="section-head"><h2>订单详情</h2><button type="button" class="subtle" id="order-close">关闭 ×</button></div><dl id="order-detail-body"></dl></dialog>
+<dialog id="strategy-detail" aria-labelledby="strategy-detail-title"><div class="section-head"><div><h2 id="strategy-detail-title"></h2><p id="strategy-detail-period"></p></div><button type="button" id="strategy-close">关闭 ×</button></div><div id="strategy-detail-content"></div><button type="button" id="strategy-replay">用此策略回测</button></dialog>
 </body></html>
