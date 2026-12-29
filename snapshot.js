@@ -4,8 +4,8 @@ window.ETHWIN_SNAPSHOT = {
     "paper": {
       "available": true,
       "fresh": true,
-      "checkedHour": "2026-12-29T14:00+08:00",
-      "checkedTs": 1798525351,
+      "checkedHour": "2026-12-29T15:00+08:00",
+      "checkedTs": 1798528951,
       "views": {
         "all": [
           {
@@ -21,12 +21,12 @@ window.ETHWIN_SNAPSHOT = {
           {
             "day": "2026-12-29",
             "wins": 5,
-            "losses": 4,
+            "losses": 5,
             "ties": 0,
-            "roiPct": 0.0,
-            "cumulativeRoiPct": 22.1,
-            "dailyReturnPct": 0.0,
-            "cumulativeReturnPct": 6.2
+            "roiPct": -10.0,
+            "cumulativeRoiPct": 17.9,
+            "dailyReturnPct": -1.0,
+            "cumulativeReturnPct": 5.2
           }
         ],
         "5": [
@@ -65,19 +65,19 @@ window.ETHWIN_SNAPSHOT = {
           {
             "day": "2026-12-29",
             "wins": 3,
-            "losses": 1,
+            "losses": 2,
             "ties": 0,
-            "roiPct": 35.0,
-            "cumulativeRoiPct": 24.6,
-            "dailyReturnPct": 1.4,
-            "cumulativeReturnPct": 3.2
+            "roiPct": 8.0,
+            "cumulativeRoiPct": 15.7,
+            "dailyReturnPct": 0.4,
+            "cumulativeReturnPct": 2.2
           }
         ]
       },
       "returnBasis": "paper_initial",
       "details": {
-        "netPnl": 62.0,
-        "equity": 1062.0,
+        "netPnl": 52.0,
+        "equity": 1052.0,
         "principal": 1000.0,
         "strategyOverview": [
           {
@@ -116,19 +116,19 @@ window.ETHWIN_SNAPSHOT = {
           },
           {
             "group": "C",
-            "orders": 10,
+            "orders": 11,
             "wins": 8,
-            "losses": 2,
+            "losses": 3,
             "ties": 0,
-            "netPnl": 44.0,
-            "roiPct": 44.0,
+            "netPnl": 34.0,
+            "roiPct": 30.9,
             "recent7": {
-              "orders": 10,
+              "orders": 11,
               "wins": 8,
-              "losses": 2,
+              "losses": 3,
               "ties": 0,
-              "netPnl": 44.0,
-              "roiPct": 44.0
+              "netPnl": 34.0,
+              "roiPct": 30.9
             }
           },
           {
@@ -541,6 +541,20 @@ window.ETHWIN_SNAPSHOT = {
             "exitPrice": 1583.233953,
             "pnl": 8.0,
             "group": "5"
+          },
+          {
+            "paperMatch": null,
+            "openTs": 1798524900,
+            "endTs": 1798525500,
+            "day": "2026-12-29",
+            "strategy": "C",
+            "direction": "DOWN",
+            "outcome": "losses",
+            "amount": 10.0,
+            "entryPrice": 1574.718837,
+            "exitPrice": 1575.471395,
+            "pnl": -10.0,
+            "group": "15"
           }
         ],
         "recordFrom": 1798417200
@@ -549,8 +563,8 @@ window.ETHWIN_SNAPSHOT = {
     "live": {
       "available": true,
       "fresh": true,
-      "checkedHour": "2026-12-29T14:00+08:00",
-      "checkedTs": 1798525351,
+      "checkedHour": "2026-12-29T15:00+08:00",
+      "checkedTs": 1798528951,
       "views": {
         "all": [
           {
@@ -596,20 +610,20 @@ window.ETHWIN_SNAPSHOT = {
           {
             "day": "2026-12-29",
             "wins": 5,
-            "losses": 3,
+            "losses": 4,
             "ties": 0,
-            "roiPct": 12.5,
-            "cumulativeRoiPct": 15.2,
-            "dailyReturnPct": 0.5,
-            "cumulativeReturnPct": 3.8
+            "roiPct": -10.0,
+            "cumulativeRoiPct": 10.8,
+            "dailyReturnPct": -0.5,
+            "cumulativeReturnPct": 2.8
           }
         ]
       },
       "returnBasis": "estimated_start_equity",
       "details": {
-        "netPnl": 38.0,
-        "equity": 1033.17,
-        "principal": 995.17,
+        "netPnl": 28.0,
+        "equity": 1033.12,
+        "principal": 1005.12,
         "strategyOverview": [
           {
             "group": "A",
@@ -647,19 +661,19 @@ window.ETHWIN_SNAPSHOT = {
           },
           {
             "group": "C",
-            "orders": 2,
+            "orders": 3,
             "wins": 1,
-            "losses": 1,
+            "losses": 2,
             "ties": 0,
-            "netPnl": -1.0,
-            "roiPct": -10.0,
+            "netPnl": -11.0,
+            "roiPct": -55.0,
             "recent7": {
-              "orders": 2,
+              "orders": 3,
               "wins": 1,
-              "losses": 1,
+              "losses": 2,
               "ties": 0,
-              "netPnl": -1.0,
-              "roiPct": -10.0
+              "netPnl": -11.0,
+              "roiPct": -55.0
             }
           },
           {
@@ -1380,6 +1394,20 @@ window.ETHWIN_SNAPSHOT = {
             "exitPrice": 1583.193256,
             "pnl": 4.0,
             "group": null
+          },
+          {
+            "paperMatch": "match",
+            "openTs": 1798524910,
+            "endTs": 1798525510,
+            "day": "2026-12-29",
+            "strategy": "C",
+            "direction": "DOWN",
+            "outcome": "losses",
+            "amount": 10.0,
+            "entryPrice": 1574.602093,
+            "exitPrice": 1575.315814,
+            "pnl": -10.0,
+            "group": null
           }
         ],
         "recordFrom": 1798117924
@@ -1387,7 +1415,7 @@ window.ETHWIN_SNAPSHOT = {
     }
   },
   "backtest": {
-    "fresh": true,
+    "fresh": false,
     "checkedHour": "2026-12-29T14:00+08:00",
     "strategies": [
       {
