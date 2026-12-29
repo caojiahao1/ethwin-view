@@ -1,111 +1,42 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="robots" content="noindex, nofollow">
-  <title>ETHWIN · 交易观摩</title>
-  <meta name="application-name" content="ETHWIN">
-  <link rel="icon" type="image/png" sizes="144x144" href="./ethwin-brand.png?v=1">
-  <link rel="apple-touch-icon" href="./ethwin-brand.png?v=1">
-  <link rel="stylesheet" href="style.css?v=ethwin-brand1">
-  <script defer src="snapshot.js?v=8788-1"></script>
-  <script defer src="app.js?v=8788-1"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="application-name" content="ETHWIN"><meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ETHWIN · 业绩观摩</title>
+<link rel="icon" href="./ethwin-brand.png?v=1" type="image/png"><link rel="apple-touch-icon" href="./ethwin-brand.png?v=1">
+<link rel="stylesheet" href="style.css?v=observer-v2"><script defer src="snapshot.js"></script><script defer src="app.js?v=observer-v2"></script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="./index.html" aria-label="ETHWIN 观摩首页">
-        <img class="brand-mark" src="./ethwin-brand.png?v=1" alt="" width="46" height="46">
-        <span>ETHWIN</span>
-        <span class="brand-caption">交易观摩</span>
-      </a>
-      <nav class="account-tabs" aria-label="账户">
-        <button type="button" data-account="live" aria-pressed="false">实盘记录</button>
-        <button type="button" data-account="paper" aria-pressed="true">纸面账户</button>
-      </nav>
-      <button class="method-link" id="method-open" type="button">数据口径 <span aria-hidden="true">↗</span></button>
-    </div>
-  </header>
-
-  <main class="shell">
-    <section class="intro">
-      <div><h1>ETHUSDT 观摩</h1><p>事件合约 · 10 分钟</p></div>
-      <div class="freshness">
-        <span class="freshness-label"><i aria-hidden="true"></i><span id="source-status">正在载入</span></span>
-        <span id="source-date" class="muted"></span>
-      </div>
-    </section>
-    <div id="account-panel">
-      <div class="filter-row">
-        <p id="period-label">8788 纸面账户 · 按日汇总</p>
-        <div class="segmented" role="group" aria-label="报价周期">
-          <button type="button" data-horizon="all" aria-pressed="true">全部</button>
-          <button type="button" data-horizon="5" aria-pressed="false">5 分钟</button>
-          <button type="button" data-horizon="15" aria-pressed="false">15 分钟</button>
-        </div>
-      </div>
-
-      <div class="account-overview">
-        <section class="panel chart-panel" aria-labelledby="chart-title">
-          <div class="panel-top">
-            <div><h2 id="chart-title">累计投入回报率</h2>
-              <div class="pnl-line"><strong id="pnl">—</strong></div>
-              <p>按日结算 · 北京时间</p>
-            </div>
-          </div>
-          <div class="chart-frame">
-            <canvas id="chart" role="img" aria-label="累计投入回报率趋势，逐日数据见下方日结记录"></canvas>
-          </div>
-        </section>
-
-        <section class="panel overview-panel" aria-labelledby="overview-title">
-          <h2 id="overview-title">结算概况</h2>
-          <div class="metrics">
-            <div class="metric"><h3>已结算</h3><strong id="settled">—</strong><p id="settled-note">单位为笔</p></div>
-            <div class="metric"><h3>有结算日期</h3><strong id="day-count">—</strong><p>北京时间</p></div>
-          </div>
-          <div class="outcomes">
-            <div class="win-ring" id="win-ring"><div><strong id="win-rate">—</strong><span>胜率</span></div></div>
-            <dl class="outcome-counts">
-              <div><dt><i class="marker win"></i>盈利</dt><dd id="wins">—</dd></div>
-              <div><dt><i class="marker lost"></i>亏损</dt><dd id="losses">—</dd></div>
-              <div><dt><i class="marker tied"></i>平局</dt><dd id="ties">—</dd></div>
-            </dl>
-          </div>
-        </section>
-      </div>
-
-      <section class="panel table-panel" aria-labelledby="daily-title">
-        <div class="panel-top"><div><h2 id="daily-title">日结记录</h2><p>以结算日期归档</p></div></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">日期</th><th scope="col">已结算</th><th scope="col">胜 / 负</th><th scope="col">胜率</th><th scope="col">当日投入回报率</th></tr></thead>
-            <tbody id="daily-body"></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-
-    <section id="live-panel" class="panel empty-panel" hidden aria-labelledby="empty-title">
-      <div class="empty-icon" aria-hidden="true">—</div>
-      <h2 id="empty-title">暂无结算记录</h2>
-      <p>此账户暂无可展示的已结算记录。</p>
-      <button type="button" class="outline" id="back-paper">查看纸面账户</button>
-    </section>
-
-    <footer><span>ETHWIN 交易观摩</span><span>数据来自 8788 账户，按结算日脱敏汇总。</span></footer>
-  </main>
-
-  <dialog id="method">
-    <div class="dialog-top"><h2>数据口径</h2><button class="outline" id="method-close" type="button" aria-label="关闭数据口径">关闭</button></div>
-    <dl>
-      <dt>纸面账户</dt><dd>采用 8788 纸面账本的实际模拟金额、派彩和结算结果。纸面和实盘分别统计。</dd>
-      <dt>统计范围</dt><dd>按北京时间结算日汇总。胜率按胜负笔数计算，投入回报率为已结算盈亏除以对应的入场本金。</dd>
-      <dt>数据更新</dt><dd>每小时约第 22 分钟同步一次。来源不可用时保留上一份成功快照。</dd>
-      <dt>实盘记录</dt><dd>来自 8788 实盘账户页面所用的已结算订单，覆盖范围以该接口返回的近期订单为准。公开页仅展示日结笔数和回报率。</dd>
-    </dl>
-  </dialog>
-</body>
-</html>
+<body><div class="shell">
+<header class="topbar">
+<a class="brand" href="./" aria-label="ETHWIN 观摩站"><img src="./ethwin-brand.png?v=1" alt="" width="46" height="46"><strong>ETHWIN</strong><span class="brand-line">业绩观摩</span></a>
+<nav class="account-tabs" aria-label="账户类型"><button type="button" data-account="live" aria-pressed="true">实盘账户</button><button type="button" data-account="paper" aria-pressed="false">纸面账户</button></nav>
+<div class="readonly">◉ 公开 · 只读</div>
+</header>
+<main>
+<div class="intro"><div><div class="eyebrow"><span class="dot" id="status-dot"></span><span id="source-status">等待数据</span> <span>|</span> <span id="source-date">—</span></div><h1 id="account-title">实盘账户</h1><p id="account-description">已结算业绩 · 独立观察视图</p></div><div class="session-label" id="account-badge">LIVE / 实盘记录</div></div>
+<div class="toolbar">
+<div class="controls"><span>记录范围</span><div class="segmented" aria-label="历史范围"><button type="button" data-range="all" aria-pressed="true">全部</button><button type="button" data-range="today" aria-pressed="false">今天</button><button type="button" data-range="7" aria-pressed="false">7天</button><button type="button" data-range="30" aria-pressed="false">30天</button></div></div>
+<div class="controls" id="paper-horizons" hidden><span>纸面周期</span><div class="segmented" aria-label="纸面结算周期"><button type="button" data-horizon="all" aria-pressed="true">全部</button><button type="button" data-horizon="5" aria-pressed="false">5分钟</button><button type="button" data-horizon="15" aria-pressed="false">15分钟</button></div></div>
+<button class="subtle" id="method-open" type="button">数据口径 ⓘ</button>
+</div>
+<section class="overview" aria-label="账户概览">
+<article class="hero card"><div class="section-head"><div><h2>累计投入回报率</h2><p>全部已结算记录 · 按投入本金加权</p></div><span class="pill">净回报</span></div><div class="hero-value"><strong id="roi">—</strong><span>累计净收益 / 累计结算投入</span></div><div class="hero-sub"><span id="coverage">—</span><span id="history-count">—</span></div><div class="chart-wrap"><canvas id="curve" aria-label="历史累计投入回报率折线图" role="img"></canvas><div class="chart-tooltip" id="chart-tooltip" hidden></div></div><div class="legend"><i></i> 累计投入回报率 <span>非账户权益曲线</span></div></article>
+<article class="card account-card"><div class="section-head"><div><h2>账户结算概况</h2><p id="range-label">全部记录</p></div><span class="pill muted">已结算</span></div><div class="account-primary"><strong id="winrate">—</strong><span>胜率 · 不计平局</span></div><div class="ring-row"><div class="ring" id="ring"><div><strong id="ring-count">—</strong><small>已结算笔数</small></div></div><div class="ring-legend"><div><i class="win-dot"></i> 盈利 <b id="wins">—</b></div><div><i class="loss-dot"></i> 亏损 <b id="losses">—</b></div><div><i class="tie-dot"></i> 平局 <b id="ties">—</b></div></div></div><div class="account-money"><div><span>当前账户权益</span><strong>••••••</strong></div><div><span>账户资金及单笔金额</span><strong>未公开</strong></div></div></article>
+</section>
+<section class="metric-grid" aria-label="区间统计">
+<article class="card metric"><span>结算日数</span><strong id="days">—</strong><small>有结算记录的日期</small></article>
+<article class="card metric"><span>盈利日 / 亏损日</span><strong id="profit-days">—</strong><small>按当日净投入回报判断</small></article>
+<article class="card metric"><span>最佳日回报</span><strong id="best-day">—</strong><small id="best-date">—</small></article>
+<article class="card metric"><span>最差日回报</span><strong id="worst-day">—</strong><small id="worst-date">—</small></article>
+</section>
+<section class="analytics" aria-label="业绩分析">
+<article class="card chart-card"><div class="section-head"><div><h2>每日净回报率</h2><p>按结算日期统计</p></div><span class="pill muted">每日</span></div><canvas id="daily-chart" role="img" aria-label="每日净回报率柱状图"></canvas></article>
+<article class="card risk-card"><div class="section-head"><div><h2>表现与波动</h2><p>当前筛选范围</p></div><span class="pill muted">风险观察</span></div><div class="risk-row"><span>累计回报率峰谷回落</span><strong id="drawback">—</strong><small>百分点 · 并非实际资金最大回撤</small></div><div class="risk-row"><span>最大单日结算笔数</span><strong id="max-count">—</strong></div><div class="risk-row"><span>平均每日结算笔数</span><strong id="avg-count">—</strong></div><p class="warning">业绩仅反映现有已结算记录，不能保证未来表现。</p></article>
+</section>
+<section class="card records" aria-labelledby="records-title"><div class="section-head"><div><h2 id="records-title">结算记录</h2><p>按日脱敏汇总 · 不公开单笔价格、方向、策略或精准时间</p></div><button type="button" id="sort-date" class="subtle" aria-pressed="false">日期 ↓</button></div><div class="table-scroll"><table><thead><tr><th scope="col">结算日期</th><th scope="col">结算笔数</th><th scope="col">盈利</th><th scope="col">亏损</th><th scope="col">平局</th><th scope="col">胜率</th><th scope="col">日回报率</th><th scope="col">累计回报率</th></tr></thead><tbody id="daily-body"></tbody></table></div><p class="table-foot" id="record-count">—</p></section>
+<section class="privacy-note"><strong>观摩边界</strong><p>本页面使用预先脱敏的结算统计快照，独立于管理后台。没有订单提交、账户控制、策略设置、实时信号、交易接口、凭证或账户详情。实盘与纸面严格分开，纸面表现不是实际收益。</p></section>
+</main><footer><span>ETHWIN · 业绩观摩</span><span>只读结算快照 / 非投资建议</span></footer></div>
+<dialog id="method"><div class="section-head"><h2>数据口径</h2><button type="button" id="method-close" class="subtle">关闭 ×</button></div><dl><dt>投入回报率</dt><dd>已结算净收益 ÷ 已结算投入本金；累计回报率使用从记录开始的累计投入作分母，并非以账户净值为分母。</dd><dt>胜率</dt><dd>盈利笔数 ÷（盈利笔数 + 亏损笔数）；平局参与结算笔数统计但不计入胜率。</dd><dt>回报率峰谷回落</dt><dd>筛选范围内累计投入回报率从历史高点下降的最大百分点，不是账户资金最大回撤。</dd><dt>同步和数据限制</dt><dd>只展示已结算的日级汇总；未结算订单、初始本金、实际余额、金额及精确成交记录不公开。纸面为模拟，实盘为已结算真实账户记录。</dd></dl></dialog>
+</body></html>

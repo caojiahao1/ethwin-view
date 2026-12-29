@@ -1,195 +1,63 @@
 "use strict";
-
-const snapshot = window.ETHWIN_SNAPSHOT;
-const panel = document.getElementById("account-panel");
-const live = document.getElementById("live-panel");
-const chart = document.getElementById("chart");
-const method = document.getElementById("method");
-const number = new Intl.NumberFormat("zh-CN");
-let horizon = "all";
-let account = "paper";
-let displayedDays = [];
-
-function percent(value, signed = false) {
-  if (value === null) return "—";
-  return (signed && value > 0 ? "+" : "") + (value * 100).toFixed(1) + "%";
-}
-function points(value) {
-  return value === null ? "—" : percent(value / 100, true);
-}
-function settled(row) {
-  return row.wins + row.losses + row.ties;
-}
-function signedClass(value) {
-  return value > 0 ? "gain" : value < 0 ? "loss" : "";
-}
-function setMetric(id, text, value = 0) {
-  const field = document.getElementById(id);
-  field.textContent = text;
-  field.className = signedClass(value);
-}
-
+const snap = window.ETHWIN_SNAPSHOT;
+let account = "live", horizon = "all", range = "all", ascending = false, rows = [], curvePoints = [];
+const by = id => document.getElementById(id), number = new Intl.NumberFormat("zh-CN");
+const fmt = n => Number.isFinite(n) ? number.format(n) : "—";
+const percent = n => Number.isFinite(n) ? (n > 0 ? "+" : "") + n.toFixed(1) + "%" : "—";
+const count = row => row.wins + row.losses + row.ties;
+const valid = item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.day) && ["wins","losses","ties"].every(k => Number.isInteger(item[k]) && item[k] >= 0) && Number.isFinite(item.roiPct) && Number.isFinite(item.cumulativeRoiPct);
+function metric(id, text, value) { const el=by(id); el.textContent=text; el.classList.remove("gain","loss"); if (Number.isFinite(value) && value) el.classList.add(value > 0 ? "gain" : "loss"); }
+function dateCutoff(day, n) { const d = new Date(day+"T00:00:00Z"); if (!Number.isFinite(d.getTime())) return null; d.setUTCDate(d.getUTCDate()-n+1); return d.toISOString().slice(0,10); }
+function chosenRows(all,source) { if(range==="all") return all; const day=source?.checkedHour?.slice(0,10) || all.at(-1)?.day; if(!day) return []; const cutoff=dateCutoff(day,range==="today"?1:Number(range)); return all.filter(x=>cutoff && x.day>=cutoff && x.day<=day); }
+function stats(list) { return list.reduce((s,d)=>({wins:s.wins+d.wins,losses:s.losses+d.losses,ties:s.ties+d.ties}),{wins:0,losses:0,ties:0}); }
 function render() {
-  const source = snapshot?.accounts?.[account];
-  const isLive = account === "live";
-  displayedDays = source?.views?.[isLive ? "all" : horizon] || [];
-  panel.hidden = isLive && !displayedDays.length;
-  live.hidden = !panel.hidden;
-  document.querySelector(".segmented").hidden = isLive;
-  document.getElementById("period-label").textContent = isLive ? "8788 实盘账户 · 按日汇总" : "8788 纸面账户 · 按日汇总";
-  const status = document.getElementById("source-status");
-  const time = source?.checkedHour;
-  const current = Boolean(source?.fresh && time && Date.now() - new Date(time) < 2 * 3600 * 1000);
-  status.textContent = !source?.available ? "暂无快照" : current ? "已同步" : "快照未更新";
-  status.parentElement.classList.toggle("current", current);
-  document.getElementById("source-date").textContent = time ? "最近同步 " + time.replace("T", " ").slice(5, 16) : "";
-  const totals = displayedDays.reduce((out, d) => ({
-    wins: out.wins + d.wins, losses: out.losses + d.losses, ties: out.ties + d.ties,
-  }), {wins: 0, losses: 0, ties: 0});
-  const count = settled(totals);
-  const directions = totals.wins + totals.losses;
-  const finalRoi = displayedDays.at(-1)?.cumulativeRoiPct ?? null;
-  setMetric("settled", count ? number.format(count) : "—");
-  setMetric("win-rate", percent(directions ? totals.wins / directions : null));
-  setMetric("day-count", count ? number.format(displayedDays.length) + " 天" : "—");
-  setMetric("pnl", points(finalRoi), finalRoi ?? 0);
-  document.getElementById("settled-note").textContent = count ? "已完成结算" : "暂无结算";
-  document.getElementById("wins").textContent = number.format(totals.wins) + " 笔";
-  document.getElementById("losses").textContent = number.format(totals.losses) + " 笔";
-  document.getElementById("ties").textContent = number.format(totals.ties) + " 笔";
-  const ring = document.getElementById("win-ring");
-  ring.style.setProperty("--wins", (count ? totals.wins / count * 100 : 0) + "%");
-  ring.style.setProperty("--decided", (count ? directions / count * 100 : 0) + "%");
-  const body = document.getElementById("daily-body");
-  const rows = displayedDays.slice().reverse().map(day => {
-    const row = document.createElement("tr");
-    const directional = day.wins + day.losses;
-    const cells = [day.day, number.format(settled(day)), `${day.wins} / ${day.losses}`,
-                   percent(directional ? day.wins / directional : null), points(day.roiPct)];
-    cells.forEach((value, idx) => {
-      const cell = document.createElement("td");
-      if (idx === 4) cell.className = signedClass(day.roiPct);
-      cell.textContent = value;
-      row.append(cell);
-    });
-    return row;
-  });
-  if (!rows.length) {
-    const row = document.createElement("tr");
-    const cell = document.createElement("td");
-    cell.colSpan = 5;
-    cell.textContent = "暂无日结记录";
-    row.append(cell);
-    rows.push(row);
-  }
-  body.replaceChildren(...rows);
-  draw();
+ const source=snap?.accounts?.[account], paper=account==="paper";
+ const all=(source?.views?.[paper?horizon:"all"]||[]).filter(valid).slice().sort((a,b)=>a.day.localeCompare(b.day));
+ rows=chosenRows(all,source); const totals=stats(rows), n=count(totals), directional=totals.wins+totals.losses;
+ by("account-title").textContent=paper?"纸面账户":"实盘账户";
+ by("account-description").textContent=paper?"模拟结算 · 与实盘业绩独立统计":"真实账户已结算记录 · 不含未结算订单";
+ by("account-badge").textContent=paper?"PAPER / 模拟记录":"LIVE / 实盘记录";
+ by("account-badge").classList.toggle("paper",paper); by("paper-horizons").hidden=!paper;
+ const hour=source?.checkedHour; const age=hour?Date.now()-new Date(hour).getTime():Infinity; const fresh=source?.available && source?.fresh && age>=-300000 && age<2*3600000;
+ by("status-dot").classList.toggle("current",Boolean(fresh));
+ by("source-status").textContent=!source?.available?"暂无快照":fresh?"已同步":"历史快照";
+ by("source-date").textContent=hour?"最近同步 "+hour.slice(0,16).replace("T"," ")+" (UTC+8)":"等待同步";
+ by("range-label").textContent=range==="all"?"全部记录":range==="today"?"当天记录":"近 "+range+" 天";
+ const totalRoi=all.at(-1)?.cumulativeRoiPct; metric("roi",percent(totalRoi),totalRoi);
+ by("coverage").textContent=all.length?all[0].day+" 至 "+all.at(-1).day:"暂无可展示记录";
+ by("history-count").textContent=all.length?"历史累计结算 "+fmt(all.reduce((s,d)=>s+count(d),0))+" 笔":"—";
+ metric("winrate",directional?(100*totals.wins/directional).toFixed(1)+"%":"—"); metric("ring-count",fmt(n));
+ for(const k of ["wins","losses","ties"]) metric(k,fmt(totals[k])+" 笔");
+ by("ring").style.setProperty("--wins",(n?100*totals.wins/n:0)+"%");
+ by("ring").style.setProperty("--decided",(n?100*directional/n:0)+"%");
+ metric("days",rows.length?rows.length+" 天":"—");
+ metric("profit-days",rows.length?rows.filter(d=>d.roiPct>0).length+" / "+rows.filter(d=>d.roiPct<0).length:"—");
+ const best=rows.reduce((a,b)=>!a||b.roiPct>a.roiPct?b:a,null), worst=rows.reduce((a,b)=>!a||b.roiPct<a.roiPct?b:a,null);
+ metric("best-day",percent(best?.roiPct),best?.roiPct); by("best-date").textContent=best?.day||"—";
+ metric("worst-day",percent(worst?.roiPct),worst?.roiPct); by("worst-date").textContent=worst?.day||"—";
+ let peak=null,fall=0; for(const d of rows){peak=peak===null?d.cumulativeRoiPct:Math.max(peak,d.cumulativeRoiPct);fall=Math.max(fall,peak-d.cumulativeRoiPct);}
+ metric("drawback",rows.length?fall.toFixed(1)+" pp":"—"); metric("max-count",rows.length?fmt(Math.max(...rows.map(count)))+" 笔":"—");metric("avg-count",rows.length?(n/rows.length).toFixed(1)+" 笔":"—");
+ const list=ascending?rows:rows.slice().reverse(); const body=by("daily-body"); body.replaceChildren();
+ for(const d of list){const tr=document.createElement("tr");const decided=d.wins+d.losses;const fields=[d.day,fmt(count(d)),fmt(d.wins),fmt(d.losses),fmt(d.ties),decided?(100*d.wins/decided).toFixed(1)+"%":"—",percent(d.roiPct),percent(d.cumulativeRoiPct)];
+ fields.forEach((x,i)=>{const td=document.createElement("td");td.textContent=x;if(i>=6){const v=i===6?d.roiPct:d.cumulativeRoiPct;if(v)td.classList.add(v>0?"gain":"loss");}tr.append(td)});body.append(tr)}
+ if(!list.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=8;td.className="empty-cell";td.textContent="当前范围暂无已结算记录";tr.append(td);body.append(tr)}
+ by("record-count").textContent=rows.length?"显示 "+rows.length+" 个结算日，共 "+fmt(n)+" 笔已结算（按日汇总）":"没有可显示的数据";
+ drawAll();
 }
-
-function draw() {
-  const {width, height} = chart.getBoundingClientRect();
-  if (!width || !height) return;
-  const scale = window.devicePixelRatio || 1;
-  chart.width = Math.round(width * scale);
-  chart.height = Math.round(height * scale);
-  const g = chart.getContext("2d");
-  g.scale(scale, scale);
-  g.font = '12px "Segoe UI", "Microsoft YaHei UI", sans-serif';
-  if (!displayedDays.length) {
-    g.fillStyle = "#526885";
-    g.textAlign = "center";
-    g.fillText("暂无可绘制的结算数据", width / 2, height / 2);
-    return;
-  }
-  const sums = [0, ...displayedDays.map(d => d.cumulativeRoiPct)];
-  const left = 48, right = width - 18, top = 18, bottom = height - 33;
-  const min = Math.min(...sums), max = Math.max(...sums);
-  const span = max - min || 1;
-  const target = span / 4;
-  const magnitude = 10 ** Math.floor(Math.log10(target));
-  const step = [1, 2, 2.5, 5, 10].map(x => x * magnitude).find(x => x >= target);
-  const low = Math.floor(min / step) * step;
-  const high = Math.max(low + step, Math.ceil(max / step) * step);
-  const x = i => left + (right - left) * i / (sums.length - 1);
-  const y = v => bottom - (v - low) * (bottom - top) / (high - low);
-  g.textAlign = "right";
-  g.textBaseline = "middle";
-  for (let i = 0, n = Math.round((high - low) / step); i <= n; i++) {
-    const v = low + i * step;
-    const yTick = y(v);
-    g.strokeStyle = i === 0 ? "#a8badb" : "#d8e3f5";
-    g.beginPath();
-    g.moveTo(left, yTick);
-    g.lineTo(right, yTick);
-    g.setLineDash([3, 4]);
-    g.stroke();
-    g.setLineDash([]);
-    g.fillStyle = "#526885";
-    g.fillText(Number(v.toFixed(2)).toString() + "%", left - 10, yTick);
-  }
-  const path = () => {
-    g.moveTo(x(0), y(sums[0]));
-    sums.slice(1).forEach((v, i) => g.lineTo(x(i + 1), y(v)));
-  };
-  const area = g.createLinearGradient(0, top, 0, bottom);
-  area.addColorStop(0, "#2e68f142");
-  area.addColorStop(1, "#2e68f105");
-  g.beginPath();
-  path();
-  g.lineTo(right, bottom);
-  g.lineTo(left, bottom);
-  g.closePath();
-  g.fillStyle = area;
-  g.fill();
-  g.beginPath();
-  path();
-  g.lineWidth = 2.4;
-  g.strokeStyle = "#2d67f1";
-  g.stroke();
-  g.lineWidth = 1;
-  g.fillStyle = "#526885";
-  g.textAlign = "left";
-  g.fillText("起点", left, bottom + 18);
-  const labelEvery = Math.max(1, Math.ceil(displayedDays.length / Math.floor((right - left) / 60)));
-  displayedDays.forEach((day, i) => {
-    if (i % labelEvery !== 0 && i !== displayedDays.length - 1) return;
-    if (i !== displayedDays.length - 1 && displayedDays.length - 1 - i < labelEvery) return;
-    g.fillStyle = "#526885";
-    g.textAlign = i === displayedDays.length - 1 ? "right" : "center";
-    g.fillText(day.day.slice(5), x(i + 1), bottom + 18);
-    g.beginPath();
-    g.arc(x(i + 1), y(sums[i + 1]), 4, 0, Math.PI * 2);
-    g.fillStyle = "#2d67f1";
-    g.fill();
-  });
-}
-
-function selectAccount(next) {
-  account = next;
-  for (const btn of document.querySelectorAll("[data-account]")) {
-    btn.setAttribute("aria-pressed", String(btn.dataset.account === account));
-  }
-  render();
-}
-
-for (const btn of document.querySelectorAll("[data-account]")) {
-  btn.addEventListener("click", () => selectAccount(btn.dataset.account));
-}
-for (const btn of document.querySelectorAll("[data-horizon]")) {
-  btn.addEventListener("click", () => {
-    horizon = btn.dataset.horizon;
-    for (const b of document.querySelectorAll("[data-horizon]")) {
-      b.setAttribute("aria-pressed", String(b === btn));
-    }
-    render();
-  });
-}
-
-document.getElementById("back-paper").addEventListener("click", () => {
-  selectAccount("paper");
-  document.querySelector('[data-account="paper"]').focus();
-});
-document.getElementById("method-open").addEventListener("click", () => method.showModal());
-document.getElementById("method-close").addEventListener("click", () => method.close());
-new ResizeObserver(draw).observe(chart);
+function fit(canvas){const b=canvas.getBoundingClientRect(); if(b.width<40||b.height<30)return null; const scale=window.devicePixelRatio||1;canvas.width=Math.round(b.width*scale);canvas.height=Math.round(b.height*scale);const g=canvas.getContext("2d");g.scale(scale,scale);g.font='11px "Segoe UI","Microsoft YaHei UI",sans-serif';return {g,w:b.width,h:b.height};}
+function empty(g,w,h){g.fillStyle="#71859e";g.textAlign="center";g.fillText("暂无结算数据",w/2,h/2);}
+function chartFrame(canvas,values){const o=fit(canvas);if(!o)return null;const {g,w,h}=o;if(!values.length){empty(g,w,h);return null;}const min=Math.min(0,...values),max=Math.max(0,...values),span=Math.max(1,max-min);let lo=min-span*.11,hi=max+span*.11;const l=47,r=w-12,t=13,b=h-27,y=v=>b-(v-lo)/(hi-lo)*(b-t);
+ g.strokeStyle="#dbe6f5";g.fillStyle="#71859e";g.textAlign="right";g.textBaseline="middle";for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);g.beginPath();g.moveTo(l,yy);g.lineTo(r,yy);g.stroke();g.fillText(v.toFixed(1)+"%",l-6,yy)} g.strokeStyle="#9fb2cb";g.beginPath();g.moveTo(l,y(0));g.lineTo(r,y(0));g.stroke();return {...o,l,r,t,b,y};}
+function dates(g,rows,x,b){const n=rows.length,step=Math.max(1,Math.ceil(n/Math.max(1,Math.floor((x(n-1)-x(0))/55))));g.fillStyle="#71859e";g.textAlign="center";g.textBaseline="top";for(let i=0;i<n;i++){if(i!==0&&i!==n-1&&i%step!==0)continue;if(i!==n-1&&n-1-i<step&&i!==0)continue;g.fillText(rows[i].day.slice(5),x(i),b+6);}}
+function drawAll(){curvePoints=[];let f=chartFrame(by("curve"),rows.map(d=>d.cumulativeRoiPct));if(f){const {g,l,r,t,b,y}=f,x=i=>rows.length===1?(l+r)/2:l+(r-l)*i/(rows.length-1);const ys=rows.map(d=>d.cumulativeRoiPct);const grad=g.createLinearGradient(0,t,0,b);grad.addColorStop(0,"#5a86ec45");grad.addColorStop(1,"#5a86ec04");g.beginPath();g.moveTo(x(0),y(ys[0]));ys.forEach((v,i)=>g.lineTo(x(i),y(v)));g.lineTo(x(ys.length-1),b);g.lineTo(x(0),b);g.closePath();g.fillStyle=grad;g.fill();g.beginPath();ys.forEach((v,i)=>{if(i===0)g.moveTo(x(i),y(v));else g.lineTo(x(i),y(v));});g.strokeStyle="#3469e9";g.lineWidth=2.5;g.stroke();for(let i=0;i<ys.length;i++){curvePoints.push({x:x(i),y:y(ys[i]),d:rows[i]});g.beginPath();g.arc(x(i),y(ys[i]),3,0,Math.PI*2);g.fillStyle="#3469e9";g.fill()}dates(g,rows,x,b);}
+ f=chartFrame(by("daily-chart"),rows.map(d=>d.roiPct));if(f){const {g,l,r,b,y}=f,slot=(r-l)/rows.length,x=i=>l+slot*(i+.5),width=Math.min(38,slot*.56);rows.forEach((d,i)=>{const yy=y(d.roiPct),y0=y(0);g.fillStyle=d.roiPct>=0?"#34a88b":"#df6c75";g.fillRect(x(i)-width/2,Math.min(yy,y0),width,Math.max(1,Math.abs(yy-y0)));});dates(g,rows,x,b);}}
+function active(selector,key){document.querySelectorAll(selector).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[key]===({account,horizon,range})[key])));}
+document.querySelectorAll("[data-account]").forEach(b=>b.addEventListener("click",()=>{account=b.dataset.account;active("[data-account]","account");render()}));
+document.querySelectorAll("[data-horizon]").forEach(b=>b.addEventListener("click",()=>{horizon=b.dataset.horizon;active("[data-horizon]","horizon");render()}));
+document.querySelectorAll("[data-range]").forEach(b=>b.addEventListener("click",()=>{range=b.dataset.range;active("[data-range]","range");render()}));
+by("sort-date").addEventListener("click",()=>{ascending=!ascending;by("sort-date").textContent=ascending?"日期 ↑":"日期 ↓";by("sort-date").setAttribute("aria-pressed",String(ascending));render()});
+by("method-open").addEventListener("click",()=>by("method").showModal());by("method-close").addEventListener("click",()=>by("method").close());
+by("curve").addEventListener("pointermove",e=>{if(!curvePoints.length)return;const rect=e.currentTarget.getBoundingClientRect(),x=e.clientX-rect.left;const nearest=curvePoints.reduce((a,b)=>Math.abs(a.x-x)<Math.abs(b.x-x)?a:b);const tip=by("chart-tooltip");tip.textContent=nearest.d.day+" · "+percent(nearest.d.cumulativeRoiPct);tip.hidden=false;tip.style.left=Math.max(2,Math.min(rect.width-tip.offsetWidth-2,nearest.x-tip.offsetWidth/2))+"px";tip.style.top=Math.max(0,nearest.y-33)+"px";});
+by("curve").addEventListener("pointerleave",()=>by("chart-tooltip").hidden=true);
+if(typeof ResizeObserver!=="undefined"){const o=new ResizeObserver(drawAll);o.observe(by("curve"));o.observe(by("daily-chart"));}else window.addEventListener("resize",drawAll);
 render();
