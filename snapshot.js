@@ -4,7 +4,7 @@ window.ETHWIN_SNAPSHOT = {
     "paper": {
       "available": true,
       "fresh": true,
-      "checkedHour": "2026-12-29T10:00+08:00",
+      "checkedHour": "2026-12-29T11:00+08:00",
       "views": {
         "all": [
           {
@@ -65,7 +65,7 @@ window.ETHWIN_SNAPSHOT = {
     "live": {
       "available": true,
       "fresh": true,
-      "checkedHour": "2026-12-29T10:00+08:00",
+      "checkedHour": "2026-12-29T11:00+08:00",
       "views": {
         "all": [
           {
