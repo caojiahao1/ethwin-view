@@ -1,32 +1,24 @@
 "use strict";
 
 const snapshot = window.ETHWIN_SNAPSHOT;
-const paper = document.getElementById("paper-panel");
+const panel = document.getElementById("account-panel");
 const live = document.getElementById("live-panel");
 const chart = document.getElementById("chart");
 const method = document.getElementById("method");
 const number = new Intl.NumberFormat("zh-CN");
 let horizon = "all";
+let account = "paper";
 let displayedDays = [];
 
 function percent(value, signed = false) {
   if (value === null) return "—";
   return (signed && value > 0 ? "+" : "") + (value * 100).toFixed(1) + "%";
 }
-function units(value) {
-  return (value > 0 ? "+" : "") + value.toFixed(1);
+function points(value) {
+  return value === null ? "—" : percent(value / 100, true);
 }
 function settled(row) {
   return row.wins + row.losses + row.ties;
-}
-function aggregate(rows) {
-  const daily = new Map();
-  for (const r of rows) {
-    const total = daily.get(r.day) || {day: r.day, wins: 0, losses: 0, ties: 0, net: 0};
-    for (const key of ["wins", "losses", "ties", "net"]) total[key] += r[key];
-    daily.set(r.day, total);
-  }
-  return Array.from(daily.values()).sort((a, b) => a.day.localeCompare(b.day));
 }
 function signedClass(value) {
   return value > 0 ? "gain" : value < 0 ? "loss" : "";
@@ -38,19 +30,30 @@ function setMetric(id, text, value = 0) {
 }
 
 function render() {
-  const source = snapshot?.paper || {};
-  displayedDays = aggregate(horizon === "all" ? [...(source["5"] || []), ...(source["15"] || [])] : (source[horizon] || []));
-  const totals = displayedDays.reduce((out, day) => ({
-    wins: out.wins + day.wins, losses: out.losses + day.losses,
-    ties: out.ties + day.ties, net: out.net + day.net,
-  }), {wins: 0, losses: 0, ties: 0, net: 0});
+  const source = snapshot?.accounts?.[account];
+  const isLive = account === "live";
+  displayedDays = source?.views?.[isLive ? "all" : horizon] || [];
+  panel.hidden = isLive && !displayedDays.length;
+  live.hidden = !panel.hidden;
+  document.querySelector(".segmented").hidden = isLive;
+  document.getElementById("period-label").textContent = isLive ? "8788 实盘账户 · 按日汇总" : "8788 纸面账户 · 按日汇总";
+  const status = document.getElementById("source-status");
+  const time = source?.checkedHour;
+  const current = Boolean(source?.fresh && time && Date.now() - new Date(time) < 2 * 3600 * 1000);
+  status.textContent = !source?.available ? "暂无快照" : current ? "已同步" : "快照未更新";
+  status.parentElement.classList.toggle("current", current);
+  document.getElementById("source-date").textContent = time ? "最近同步 " + time.replace("T", " ").slice(5, 16) : "";
+  const totals = displayedDays.reduce((out, d) => ({
+    wins: out.wins + d.wins, losses: out.losses + d.losses, ties: out.ties + d.ties,
+  }), {wins: 0, losses: 0, ties: 0});
   const count = settled(totals);
   const directions = totals.wins + totals.losses;
+  const finalRoi = displayedDays.at(-1)?.cumulativeRoiPct ?? null;
   setMetric("settled", count ? number.format(count) : "—");
   setMetric("win-rate", percent(directions ? totals.wins / directions : null));
-  setMetric("roi", percent(count ? totals.net / count : null, true), totals.net);
-  setMetric("pnl", count ? units(totals.net) : "—", totals.net);
-  document.getElementById("settled-note").textContent = count ? `${totals.wins} 胜 · ${totals.losses} 负` + (totals.ties ? ` · ${totals.ties} 平` : "") : "暂无结算";
+  setMetric("day-count", count ? number.format(displayedDays.length) + " 天" : "—");
+  setMetric("pnl", points(finalRoi), finalRoi ?? 0);
+  document.getElementById("settled-note").textContent = count ? "已完成结算" : "暂无结算";
   document.getElementById("wins").textContent = number.format(totals.wins) + " 笔";
   document.getElementById("losses").textContent = number.format(totals.losses) + " 笔";
   document.getElementById("ties").textContent = number.format(totals.ties) + " 笔";
@@ -62,10 +65,10 @@ function render() {
     const row = document.createElement("tr");
     const directional = day.wins + day.losses;
     const cells = [day.day, number.format(settled(day)), `${day.wins} / ${day.losses}`,
-                   percent(directional ? day.wins / directional : null), units(day.net)];
+                   percent(directional ? day.wins / directional : null), points(day.roiPct)];
     cells.forEach((value, idx) => {
       const cell = document.createElement("td");
-      if (idx === 4) cell.className = signedClass(day.net);
+      if (idx === 4) cell.className = signedClass(day.roiPct);
       cell.textContent = value;
       row.append(cell);
     });
@@ -98,8 +101,7 @@ function draw() {
     g.fillText("暂无可绘制的结算数据", width / 2, height / 2);
     return;
   }
-  const sums = [0];
-  for (const day of displayedDays) sums.push(sums.at(-1) + day.net);
+  const sums = [0, ...displayedDays.map(d => d.cumulativeRoiPct)];
   const left = 48, right = width - 18, top = 18, bottom = height - 33;
   const min = Math.min(...sums), max = Math.max(...sums);
   const span = max - min || 1;
@@ -123,7 +125,7 @@ function draw() {
     g.stroke();
     g.setLineDash([]);
     g.fillStyle = "#526885";
-    g.fillText(Number(v.toFixed(3)).toString(), left - 10, yTick);
+    g.fillText(Number(v.toFixed(2)).toString() + "%", left - 10, yTick);
   }
   const path = () => {
     g.moveTo(x(0), y(sums[0]));
@@ -162,13 +164,12 @@ function draw() {
   });
 }
 
-function selectAccount(account) {
+function selectAccount(next) {
+  account = next;
   for (const btn of document.querySelectorAll("[data-account]")) {
     btn.setAttribute("aria-pressed", String(btn.dataset.account === account));
   }
-  paper.hidden = account !== "paper";
-  live.hidden = account !== "live";
-  if (!paper.hidden) draw();
+  render();
 }
 
 for (const btn of document.querySelectorAll("[data-account]")) {
@@ -190,9 +191,5 @@ document.getElementById("back-paper").addEventListener("click", () => {
 });
 document.getElementById("method-open").addEventListener("click", () => method.showModal());
 document.getElementById("method-close").addEventListener("click", () => method.close());
-const status = document.getElementById("source-status");
-status.textContent = !snapshot ? "暂无快照" : snapshot.stale ? "快照未更新" : "已导出快照";
-status.parentElement.classList.toggle("current", Boolean(snapshot && !snapshot.stale));
-document.getElementById("source-date").textContent = snapshot ? `数据日期 ${snapshot.sourceDay}` : "";
 new ResizeObserver(draw).observe(chart);
 render();
