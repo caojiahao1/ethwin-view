@@ -323,3 +323,37 @@ dialog::backdrop{background:rgba(12,25,48,.65);backdrop-filter:none}
 #contact-dialog .contact-details>div{min-width:0;flex-wrap:wrap}
 #contact-dialog .contact-details strong,#contact-dialog .contact-details a{overflow-wrap:anywhere}
 @media(max-width:480px){#contact-dialog[open],#strategy-detail[open]{width:calc(100% - 24px);max-width:calc(100% - 24px);max-height:calc(100vh - 24px);padding:18px;border-radius:16px}#strategy-detail-period{overflow-wrap:anywhere}}
+
+/* Daily settlement summary */
+#daily-table{font-variant-numeric:tabular-nums}
+#daily-table :is(th,td):nth-child(3){text-align:center}
+#daily-table .daily-result>span{display:inline-flex;gap:6px;white-space:nowrap}
+#daily-table .daily-result>span::before{content:"·";color:var(--sub);margin-left:6px}
+@media(max-width:760px){
+ #daily-table,#daily-table thead,#daily-body{display:block}
+ #daily-table tr{display:grid;grid-template-columns:27% 32% 41%;row-gap:3px;align-items:baseline;padding:8px 14px}
+ #daily-table thead tr{background:#dfe9fa57}
+ #daily-body tr{border-top:1px solid #8ca0c420}
+ #daily-table tr :is(th,td){position:static;height:auto;min-width:0;padding:0;border:0;background:transparent;line-height:1.45;text-align:left}
+ #daily-table tr :is(th,td):nth-child(3n+2){text-align:center}
+ #daily-table tr :is(th,td):nth-child(3n){text-align:right}
+ #daily-table th:nth-child(2)>span,#daily-table th:nth-child(n+4){position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ #daily-table th:nth-child(2)::after{content:" (U)"}
+ #daily-body td{font-size:13px}
+ #daily-body td:nth-child(2){font-weight:600;overflow-wrap:anywhere;white-space:normal}
+ #daily-body td.daily-result{white-space:normal}
+ #daily-body td:nth-child(n+4){font-size:11.5px}
+ #daily-body td:nth-child(n+4)::before{color:var(--sub);font-weight:400;margin-right:4px}
+ #daily-body td:nth-child(4)::before{content:"胜率"}
+ #daily-body td:nth-child(5)::before{content:"日回报"}
+ #daily-body td:nth-child(6)::before{content:"累计收益率"}
+ #daily-table .empty-cell{grid-column:1/-1;text-align:center}
+}
+@media(max-width:380px){
+ #daily-table tr{padding-inline:10px}
+ #daily-body td{font-size:12px}
+ #daily-table .daily-result>span{gap:4px}
+ #daily-table .daily-result>span::before{margin-left:4px}
+ #daily-body td:nth-child(n+4){font-size:11px}
+ #daily-body td:nth-child(6)::before{content:"累计"}
+}
