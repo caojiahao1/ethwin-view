@@ -70,21 +70,41 @@ function summarize(orders,source,paper){
  const unit=paper?100:1;
  const totals=ETHWIN_REPLAY.metrics(sorted.map(r=>paper?Math.round(r.pnl*100):r.pnl));
  const net=totals.net/unit,peak=totals.peak/unit,dd=totals.drawdown/unit;
+ const change=Date.parse("2026-12-29T00:00:00+08:00")/1000;
+ const oldCapital=200,newCapital=1000;
+ const capitalAt=ts=>ts<change?oldCapital:newCapital;
+ const initial=paper?source?.details?.principal:capitalAt(sorted.at(-1)?.endTs??source?.checkedTs);
+ const principal=Number.isFinite(initial)&&initial>0?initial:null;
+ const firstPrincipal=paper?principal:capitalAt(sorted[0]?.endTs??source?.checkedTs);
+ let rate=principal===null?null:0;
+ let ddPct=0;
+ if(paper)ddPct=principal===null?null:dd/(principal+peak)*100;
+ let before=0,after=0,high=1;
  let wins=0,losses=0,ties=0;
  const daily=new Map();
  const chart=sorted.length?[{v:0,t:sorted[0].openTs}]:[];
  for(const [i,r] of sorted.entries()){
-  chart.push({v:totals.curve[i]/unit,t:r.endTs});
+  const running=totals.curve[i]/unit;
+  chart.push({v:running,t:r.endTs});
+  if(paper){
+   rate=principal===null?null:running/principal*100;
+  }else{
+   // Link returns at the funding change without adding the deposit to P&L.
+   if(r.endTs<change)before+=r.pnl;else after+=r.pnl;
+   const factor=(1+before/oldCapital)*(1+after/newCapital);
+   high=Math.max(high,factor);
+   ddPct=Math.max(ddPct,100*(high-factor)/high);
+   rate=100*(factor-1);
+  }
   if(r.outcome==="wins")wins++;else if(r.outcome==="losses")losses++;else ties++;
   const d=daily.get(r.day)||{day:r.day,wins:0,losses:0,ties:0,net:0,stake:0};
-  d[r.outcome]++;d.net+=r.pnl;d.stake+=Number.isFinite(r.amount)?r.amount:0;daily.set(r.day,d);
+  d[r.outcome]++;d.net+=r.pnl;d.stake+=Number.isFinite(r.amount)?r.amount:0;
+  d.returnPct=rate;daily.set(r.day,d);
  }
- // Use a fixed live benchmark across date ranges. Deposits are not order P&L.
- const initial=paper?source?.details?.principal:1000;
- const principal=Number.isFinite(initial)&&initial>0?initial:null;
- const rate=principal!==null?net/principal*100:null, ddPct=principal!==null&&principal+peak>0?dd/(principal+peak)*100:null;
- let cumulative=0;const days=[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day)).map(d=>{cumulative+=d.net;return {...d,n:d.wins+d.losses+d.ties,roi:d.stake>0?100*d.net/d.stake:null,returnPct:principal!==null?100*cumulative/principal:null}});
- return {sorted,net,principal,rate,dd,ddPct,chart,wins,losses,ties,days};
+ const days=[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day)).map(d=>({
+  ...d,n:d.wins+d.losses+d.ties,roi:d.stake>0?100*d.net/d.stake:null
+ }));
+ return {sorted,net,principal,firstPrincipal,rate,dd,ddPct,chart,wins,losses,ties,days};
 }
 function renderBacktest(){
  const source=snap?.accounts?.live,bt=snap?.backtest,bs=bt?.strategies||[],ls=source?.details?.strategyOverview||[],body=by("bt-body");body.replaceChildren();
@@ -482,7 +502,10 @@ function render(){
  metric("roi",available?money(s.net,true):"—",s.net);const badge=by("return-denominator");badge.hidden=!available||s.rate===null;badge.textContent=(paper?"利润率 ":"收益率 ")+percent(s.rate);badge.className="console-rate "+(s.rate>0?"up":s.rate<0?"down":"");
  by("coverage").textContent=n?(range==="default"&&!paper?"12/25 – "+date(s.sorted.at(-1).endTs):date(points[0].t)+" – "+date(points.at(-1).t)):"暂无已结算订单";
  by("history-count").textContent="已结算 "+fmt(n)+" 笔";by("curve-dd").textContent="最大回撤 "+(n&&s.ddPct!==null?s.ddPct.toFixed(2)+"%":"—");
- metric("principal",paper?numeric(s.principal):fmt(s.principal)+" U");by("principal-label").textContent=paper?"纸面初始本金":"基准本金";metric("equity",numeric(sim?(config?config.initial+s.net:null):source?.details?.equity));
+ const capital=s.firstPrincipal===s.principal?fmt(s.principal):fmt(s.firstPrincipal)+" → "+fmt(s.principal);
+ metric("principal",paper?numeric(s.principal):capital+" U");
+ by("principal-label").textContent=paper?"纸面初始本金":"区间本金";
+ metric("equity",numeric(sim?(config?config.initial+s.net:null):source?.details?.equity));
  const directional=s.wins+s.losses;metric("winrate",directional?(100*s.wins/directional).toFixed(1)+"%":"—");metric("ring-count",fmt(n)+" 笔");
  for(const k of ["wins","losses","ties"])metric(k,fmt(s[k])+" 笔");
  by("ring").style.setProperty("--gap",s.wins&&s.losses?"1%":"0%");by("ring").style.setProperty("--wins",(n?100*s.wins/n:0)+"%");by("ring").style.setProperty("--decided",(n?100*directional/n:0)+"%");
@@ -491,7 +514,7 @@ function render(){
  if(days.length)profitDays.innerHTML='<span class="gain">'+days.filter(d=>d.net>0).length+'</span> / <span class="loss">'+days.filter(d=>d.net<0).length+'</span>';
  const best=days.reduce((a,b)=>!a||b.roi>a.roi?b:a,null),worst=days.reduce((a,b)=>!a||b.roi<a.roi?b:a,null);
  metric("best-day",percent(best?.roi),best?.roi);by("best-date").textContent=best?.day||"—";metric("worst-day",percent(worst?.roi),worst?.roi);by("worst-date").textContent=worst?.day||"—";
- metric("drawback",n&&s.ddPct!==null?s.ddPct.toFixed(2)+"%":"—");by("drawback-money").textContent=n?"回撤金额 "+formatMoney(s.dd):"暂无已结算记录";
+ metric("drawback",n&&s.ddPct!==null?s.ddPct.toFixed(2)+"%":"—");by("drawback-money").textContent=n?"最大回撤金额 "+formatMoney(s.dd):"暂无已结算记录";
  metric("max-count",days.length?fmt(Math.max(...days.map(d=>d.n)))+" 笔":"—");metric("avg-count",days.length?(n/days.length).toFixed(1)+" 笔":"—");metric("min-count",days.length?fmt(Math.min(...days.map(d=>d.n)))+" 笔":"—");
  const daily=by("daily-body");daily.replaceChildren();for(const d of ascending?days:days.slice().reverse()){const decided=d.wins+d.losses;tableRow(daily,[d.day,fmt(d.n),fmt(d.wins),fmt(d.losses),fmt(d.ties),decided?(100*d.wins/decided).toFixed(1)+"%":"—",percent(d.roi),percent(d.returnPct)],{2:d.wins?"gain":"",3:d.losses?"loss":"",6:tone(d.roi),7:tone(d.returnPct)})}
  if(!days.length)emptyTable(daily,8,"当前范围暂无已结算记录");by("record-count").textContent="显示 "+days.length+" 个结算日，共 "+fmt(n)+" 笔已结算";
