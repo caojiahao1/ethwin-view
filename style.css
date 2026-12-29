@@ -28,13 +28,7 @@ h1, h2, h3, p, dl { margin: 0; }
   align-items: center; gap: 16px;
 }
 .brand { display: inline-flex; align-items: center; width: fit-content; gap: 9px; font: 770 24px/1 "Segoe UI",sans-serif; letter-spacing: -.025em; }
-.brand-icon { isolation: isolate; width: 32px; height: 32px; position: relative; display: grid; place-items: center; }
-.brand-icon::before {
-  content: ""; width: 27px; height: 27px; position: absolute; border-radius: 50%;
-  background: radial-gradient(circle at 30% 23%, #83e4ff, #4d8eff 34%, #4045e1 76%);
-  box-shadow: inset 1px 1px 2px #fff7;
-}
-.brand-icon i { position: absolute; width: 38px; height: 13px; border: 2px solid #456eff; border-top-color: #f6fbff; border-radius: 50%; transform: rotate(-34deg); }
+.brand-mark { display: block; flex: 0 0 auto; width: 46px; height: 46px; object-fit: contain; margin: -5px -3px -5px -4px; }
 .brand-caption { border-left: 1px solid #acc1e2; padding-left: 11px; margin-left: 3px; color: var(--muted); font: 660 12px/1.45 "Microsoft YaHei UI",sans-serif; white-space: nowrap; }
 .account-tabs, .segmented {
   display: flex; gap: 2px; padding: 4px; border: 1px solid #ffffffd9;
