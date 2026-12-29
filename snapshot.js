@@ -17,11 +17,11 @@ window.ETHWIN_SNAPSHOT = {
           },
           {
             "day": "2026-12-29",
-            "wins": 4,
-            "losses": 2,
+            "wins": 5,
+            "losses": 4,
             "ties": 0,
-            "roiPct": 20.0,
-            "cumulativeRoiPct": 29.6
+            "roiPct": 0.0,
+            "cumulativeRoiPct": 22.1
           }
         ],
         "5": [
@@ -35,11 +35,11 @@ window.ETHWIN_SNAPSHOT = {
           },
           {
             "day": "2026-12-29",
-            "wins": 0,
-            "losses": 1,
+            "wins": 1,
+            "losses": 3,
             "ties": 0,
-            "roiPct": -100.0,
-            "cumulativeRoiPct": 30.9
+            "roiPct": -55.0,
+            "cumulativeRoiPct": 15.7
           }
         ],
         "15": [
