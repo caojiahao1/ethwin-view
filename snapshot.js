@@ -1,10 +1,10 @@
 window.ETHWIN_SNAPSHOT = {
-  "version": 2,
+  "version": 3,
   "accounts": {
     "paper": {
       "available": true,
       "fresh": true,
-      "checkedHour": "2026-12-29T12:00+08:00",
+      "checkedHour": "2026-12-29T13:00+08:00",
       "views": {
         "all": [
           {
@@ -13,7 +13,9 @@ window.ETHWIN_SNAPSHOT = {
             "losses": 5,
             "ties": 0,
             "roiPct": 32.6,
-            "cumulativeRoiPct": 32.6
+            "cumulativeRoiPct": 32.6,
+            "dailyReturnPct": 31.0,
+            "cumulativeReturnPct": 31.0
           },
           {
             "day": "2026-12-29",
@@ -21,7 +23,9 @@ window.ETHWIN_SNAPSHOT = {
             "losses": 4,
             "ties": 0,
             "roiPct": 8.0,
-            "cumulativeRoiPct": 24.1
+            "cumulativeRoiPct": 24.1,
+            "dailyReturnPct": 4.0,
+            "cumulativeReturnPct": 35.0
           }
         ],
         "5": [
@@ -31,7 +35,9 @@ window.ETHWIN_SNAPSHOT = {
             "losses": 2,
             "ties": 0,
             "roiPct": 44.0,
-            "cumulativeRoiPct": 44.0
+            "cumulativeRoiPct": 44.0,
+            "dailyReturnPct": 22.0,
+            "cumulativeReturnPct": 22.0
           },
           {
             "day": "2026-12-29",
@@ -39,7 +45,9 @@ window.ETHWIN_SNAPSHOT = {
             "losses": 3,
             "ties": 0,
             "roiPct": -28.0,
-            "cumulativeRoiPct": 20.0
+            "cumulativeRoiPct": 20.0,
+            "dailyReturnPct": -7.0,
+            "cumulativeReturnPct": 15.0
           }
         ],
         "15": [
@@ -49,7 +57,9 @@ window.ETHWIN_SNAPSHOT = {
             "losses": 3,
             "ties": 0,
             "roiPct": 20.0,
-            "cumulativeRoiPct": 20.0
+            "cumulativeRoiPct": 20.0,
+            "dailyReturnPct": 9.0,
+            "cumulativeReturnPct": 9.0
           },
           {
             "day": "2026-12-29",
@@ -57,15 +67,18 @@ window.ETHWIN_SNAPSHOT = {
             "losses": 1,
             "ties": 0,
             "roiPct": 44.0,
-            "cumulativeRoiPct": 28.6
+            "cumulativeRoiPct": 28.6,
+            "dailyReturnPct": 11.0,
+            "cumulativeReturnPct": 20.0
           }
         ]
-      }
+      },
+      "returnBasis": "paper_initial"
     },
     "live": {
       "available": true,
       "fresh": true,
-      "checkedHour": "2026-12-29T12:00+08:00",
+      "checkedHour": "2026-12-29T13:00+08:00",
       "views": {
         "all": [
           {
@@ -74,7 +87,9 @@ window.ETHWIN_SNAPSHOT = {
             "losses": 1,
             "ties": 0,
             "roiPct": -100.0,
-            "cumulativeRoiPct": -100.0
+            "cumulativeRoiPct": -100.0,
+            "dailyReturnPct": -2.4,
+            "cumulativeReturnPct": -2.4
           },
           {
             "day": "2026-12-25",
@@ -82,7 +97,9 @@ window.ETHWIN_SNAPSHOT = {
             "losses": 9,
             "ties": 0,
             "roiPct": 2.9,
-            "cumulativeRoiPct": -1.8
+            "cumulativeRoiPct": -1.8,
+            "dailyReturnPct": 1.5,
+            "cumulativeReturnPct": -1.0
           },
           {
             "day": "2026-12-26",
@@ -90,7 +107,9 @@ window.ETHWIN_SNAPSHOT = {
             "losses": 2,
             "ties": 0,
             "roiPct": 28.6,
-            "cumulativeRoiPct": 5.5
+            "cumulativeRoiPct": 5.5,
+            "dailyReturnPct": 4.9,
+            "cumulativeReturnPct": 3.9
           },
           {
             "day": "2026-12-28",
@@ -98,7 +117,9 @@ window.ETHWIN_SNAPSHOT = {
             "losses": 3,
             "ties": 0,
             "roiPct": 38.5,
-            "cumulativeRoiPct": 15.7
+            "cumulativeRoiPct": 15.7,
+            "dailyReturnPct": 12.2,
+            "cumulativeReturnPct": 16.1
           },
           {
             "day": "2026-12-29",
@@ -106,10 +127,13 @@ window.ETHWIN_SNAPSHOT = {
             "losses": 3,
             "ties": 0,
             "roiPct": 12.5,
-            "cumulativeRoiPct": 15.2
+            "cumulativeRoiPct": 15.2,
+            "dailyReturnPct": 2.4,
+            "cumulativeReturnPct": 18.5
           }
         ]
-      }
+      },
+      "returnBasis": "estimated_start_equity"
     }
   }
 };
