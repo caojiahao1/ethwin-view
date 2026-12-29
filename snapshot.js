@@ -5,7 +5,7 @@ window.ETHWIN_SNAPSHOT = {
       "available": true,
       "fresh": true,
       "checkedHour": "2026-12-29T13:00+08:00",
-      "checkedTs": 1798522925,
+      "checkedTs": 1798523825,
       "views": {
         "all": [
           {
@@ -151,6 +151,7 @@ window.ETHWIN_SNAPSHOT = {
         ],
         "settledOrders": [
           {
+            "paperMatch": null,
             "openTs": 1798417200,
             "endTs": 1798417800,
             "day": "2026-12-28",
@@ -164,6 +165,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798426800,
             "endTs": 1798427400,
             "day": "2026-12-28",
@@ -177,6 +179,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798431600,
             "endTs": 1798432200,
             "day": "2026-12-28",
@@ -190,6 +193,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798432200,
             "endTs": 1798432800,
             "day": "2026-12-28",
@@ -203,6 +207,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798432200,
             "endTs": 1798432800,
             "day": "2026-12-28",
@@ -216,6 +221,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798437600,
             "endTs": 1798438200,
             "day": "2026-12-28",
@@ -229,6 +235,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798438500,
             "endTs": 1798439100,
             "day": "2026-12-28",
@@ -242,6 +249,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798442100,
             "endTs": 1798442700,
             "day": "2026-12-28",
@@ -255,6 +263,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798453800,
             "endTs": 1798454400,
             "day": "2026-12-28",
@@ -268,6 +277,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798454400,
             "endTs": 1798455000,
             "day": "2026-12-28",
@@ -281,6 +291,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798455900,
             "endTs": 1798456500,
             "day": "2026-12-28",
@@ -294,6 +305,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798456500,
             "endTs": 1798457100,
             "day": "2026-12-28",
@@ -307,6 +319,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798458900,
             "endTs": 1798459500,
             "day": "2026-12-28",
@@ -320,6 +333,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798461900,
             "endTs": 1798462500,
             "day": "2026-12-28",
@@ -333,6 +347,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798465200,
             "endTs": 1798465800,
             "day": "2026-12-28",
@@ -346,6 +361,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798465500,
             "endTs": 1798466100,
             "day": "2026-12-28",
@@ -359,6 +375,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798468500,
             "endTs": 1798469100,
             "day": "2026-12-28",
@@ -372,6 +389,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798470300,
             "endTs": 1798470900,
             "day": "2026-12-28",
@@ -385,6 +403,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798470900,
             "endTs": 1798471500,
             "day": "2026-12-28",
@@ -398,6 +417,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798476300,
             "endTs": 1798476900,
             "day": "2026-12-29",
@@ -411,6 +431,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798484400,
             "endTs": 1798485000,
             "day": "2026-12-29",
@@ -424,6 +445,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798485600,
             "endTs": 1798486200,
             "day": "2026-12-29",
@@ -437,6 +459,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798489500,
             "endTs": 1798490100,
             "day": "2026-12-29",
@@ -450,6 +473,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798489800,
             "endTs": 1798490400,
             "day": "2026-12-29",
@@ -463,6 +487,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798489800,
             "endTs": 1798490400,
             "day": "2026-12-29",
@@ -476,6 +501,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798492200,
             "endTs": 1798492800,
             "day": "2026-12-29",
@@ -489,6 +515,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "5"
           },
           {
+            "paperMatch": null,
             "openTs": 1798493400,
             "endTs": 1798494000,
             "day": "2026-12-29",
@@ -502,6 +529,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798498800,
             "endTs": 1798499400,
             "day": "2026-12-29",
@@ -515,6 +543,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": "15"
           },
           {
+            "paperMatch": null,
             "openTs": 1798515900,
             "endTs": 1798516500,
             "day": "2026-12-29",
@@ -535,7 +564,7 @@ window.ETHWIN_SNAPSHOT = {
       "available": true,
       "fresh": true,
       "checkedHour": "2026-12-29T13:00+08:00",
-      "checkedTs": 1798522925,
+      "checkedTs": 1798523825,
       "views": {
         "all": [
           {
@@ -593,8 +622,8 @@ window.ETHWIN_SNAPSHOT = {
       "returnBasis": "estimated_start_equity",
       "details": {
         "netPnl": 38.0,
-        "equity": 243.21,
-        "principal": 205.21,
+        "equity": 243.25,
+        "principal": 205.25,
         "strategyOverview": [
           {
             "group": "A",
@@ -667,6 +696,7 @@ window.ETHWIN_SNAPSHOT = {
         ],
         "settledOrders": [
           {
+            "paperMatch": "uncovered",
             "openTs": 1798117924,
             "endTs": 1798118524,
             "day": "2026-12-24",
@@ -680,6 +710,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798136405,
             "endTs": 1798137005,
             "day": "2026-12-25",
@@ -693,6 +724,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798143605,
             "endTs": 1798144205,
             "day": "2026-12-25",
@@ -706,6 +738,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798146905,
             "endTs": 1798147505,
             "day": "2026-12-25",
@@ -719,6 +752,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798150205,
             "endTs": 1798150805,
             "day": "2026-12-25",
@@ -732,6 +766,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798161006,
             "endTs": 1798161606,
             "day": "2026-12-25",
@@ -745,6 +780,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798164606,
             "endTs": 1798165206,
             "day": "2026-12-25",
@@ -758,6 +794,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798175405,
             "endTs": 1798176005,
             "day": "2026-12-25",
@@ -771,6 +808,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798176612,
             "endTs": 1798177212,
             "day": "2026-12-25",
@@ -784,6 +822,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798178706,
             "endTs": 1798179306,
             "day": "2026-12-25",
@@ -797,6 +836,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798185305,
             "endTs": 1798185905,
             "day": "2026-12-25",
@@ -810,6 +850,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798185905,
             "endTs": 1798186505,
             "day": "2026-12-25",
@@ -823,6 +864,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798187705,
             "endTs": 1798188305,
             "day": "2026-12-25",
@@ -836,6 +878,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798188306,
             "endTs": 1798188906,
             "day": "2026-12-25",
@@ -849,6 +892,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798188905,
             "endTs": 1798189505,
             "day": "2026-12-25",
@@ -862,6 +906,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798191905,
             "endTs": 1798192505,
             "day": "2026-12-25",
@@ -875,6 +920,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798194605,
             "endTs": 1798195205,
             "day": "2026-12-25",
@@ -888,6 +934,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798195205,
             "endTs": 1798195805,
             "day": "2026-12-25",
@@ -901,6 +948,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798200610,
             "endTs": 1798201210,
             "day": "2026-12-25",
@@ -914,6 +962,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798201811,
             "endTs": 1798202411,
             "day": "2026-12-25",
@@ -927,6 +976,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798206611,
             "endTs": 1798207211,
             "day": "2026-12-25",
@@ -940,6 +990,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798207810,
             "endTs": 1798208410,
             "day": "2026-12-25",
@@ -953,6 +1004,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798214410,
             "endTs": 1798215010,
             "day": "2026-12-26",
@@ -966,6 +1018,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798215612,
             "endTs": 1798216212,
             "day": "2026-12-26",
@@ -979,6 +1032,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798222804,
             "endTs": 1798223404,
             "day": "2026-12-26",
@@ -992,6 +1046,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798227304,
             "endTs": 1798227904,
             "day": "2026-12-26",
@@ -1005,6 +1060,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798234205,
             "endTs": 1798234805,
             "day": "2026-12-26",
@@ -1018,6 +1074,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798234805,
             "endTs": 1798235405,
             "day": "2026-12-26",
@@ -1031,6 +1088,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "uncovered",
             "openTs": 1798236304,
             "endTs": 1798236904,
             "day": "2026-12-26",
@@ -1044,6 +1102,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798417204,
             "endTs": 1798417804,
             "day": "2026-12-28",
@@ -1057,6 +1116,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798431604,
             "endTs": 1798432204,
             "day": "2026-12-28",
@@ -1070,6 +1130,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "paper_missing",
             "openTs": 1798440304,
             "endTs": 1798440904,
             "day": "2026-12-28",
@@ -1083,6 +1144,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798442104,
             "endTs": 1798442704,
             "day": "2026-12-28",
@@ -1096,6 +1158,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798454405,
             "endTs": 1798455005,
             "day": "2026-12-28",
@@ -1109,6 +1172,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798455904,
             "endTs": 1798456504,
             "day": "2026-12-28",
@@ -1122,6 +1186,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798458903,
             "endTs": 1798459503,
             "day": "2026-12-28",
@@ -1135,6 +1200,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "paper_missing",
             "openTs": 1798464304,
             "endTs": 1798464904,
             "day": "2026-12-28",
@@ -1148,6 +1214,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798465205,
             "endTs": 1798465805,
             "day": "2026-12-28",
@@ -1161,6 +1228,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798468503,
             "endTs": 1798469103,
             "day": "2026-12-28",
@@ -1174,6 +1242,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798470303,
             "endTs": 1798470903,
             "day": "2026-12-28",
@@ -1187,6 +1256,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "mismatch",
             "openTs": 1798470904,
             "endTs": 1798471504,
             "day": "2026-12-28",
@@ -1200,6 +1270,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "paper_missing",
             "openTs": 1798471804,
             "endTs": 1798472404,
             "day": "2026-12-28",
@@ -1213,6 +1284,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798476305,
             "endTs": 1798476905,
             "day": "2026-12-29",
@@ -1226,6 +1298,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "paper_missing",
             "openTs": 1798477204,
             "endTs": 1798477804,
             "day": "2026-12-29",
@@ -1239,6 +1312,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "mismatch",
             "openTs": 1798484409,
             "endTs": 1798485009,
             "day": "2026-12-29",
@@ -1252,6 +1326,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798489805,
             "endTs": 1798490405,
             "day": "2026-12-29",
@@ -1265,6 +1340,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798489808,
             "endTs": 1798490408,
             "day": "2026-12-29",
@@ -1278,6 +1354,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798493407,
             "endTs": 1798494007,
             "day": "2026-12-29",
@@ -1291,6 +1368,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798498806,
             "endTs": 1798499406,
             "day": "2026-12-29",
@@ -1304,6 +1382,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
+            "paperMatch": "match",
             "openTs": 1798515909,
             "endTs": 1798516509,
             "day": "2026-12-29",
@@ -1337,13 +1416,13 @@ window.ETHWIN_SNAPSHOT = {
       },
       {
         "group": "B",
-        "orders": 75,
-        "wins": 46,
+        "orders": 74,
+        "wins": 45,
         "losses": 29,
-        "winRatePct": 61.33,
-        "netPnl": 39.0,
-        "returnPct": 39.0,
-        "drawdownPct": 20.19
+        "winRatePct": 60.81,
+        "netPnl": 35.0,
+        "returnPct": 35.0,
+        "drawdownPct": 21.0
       },
       {
         "group": "C",
