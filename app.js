@@ -79,7 +79,8 @@ function summarize(orders,source,paper){
   const d=daily.get(r.day)||{day:r.day,wins:0,losses:0,ties:0,net:0,stake:0};
   d[r.outcome]++;d.net+=r.pnl;d.stake+=Number.isFinite(r.amount)?r.amount:0;daily.set(r.day,d);
  }
- const initial=paper?source?.details?.principal:Number.isFinite(source?.details?.equity)?source.details.equity-net:null;
+ // Live equity includes deposits; no reliable account denominator is available.
+ const initial=paper?source?.details?.principal:null;
  const principal=Number.isFinite(initial)&&initial>0?initial:null;
  const rate=principal!==null?net/principal*100:null, ddPct=principal!==null&&principal+peak>0?dd/(principal+peak)*100:null;
  let cumulative=0;const days=[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day)).map(d=>{cumulative+=d.net;return {...d,n:d.wins+d.losses+d.ties,roi:d.stake>0?100*d.net/d.stake:null,returnPct:principal!==null?100*cumulative/principal:null}});
@@ -453,6 +454,11 @@ by("same-window").onclick=()=>{
 function render(){
  const paper=account==="paper",sim=isReplay();
  by("funding-note").hidden=paper;
+ const sampleNote=by("sample-note");sampleNote.hidden=paper;
+ if(!paper){
+  const sampleDays=[...new Set(liveRows.filter(r=>r.endTs>=DEFAULT_LIVE).map(r=>stamp(r.endTs).slice(0,10)))].sort();
+  sampleNote.textContent=sampleDays.length?"实盘记录 "+sampleDays[0].replaceAll("-","/")+"–"+sampleDays.at(-1).slice(5).replace("-","/")+" · "+sampleDays.length+" 个结算日，样本期较短":"实盘暂无已结算样本";
+ }
  const source=paper?paperSource:snap?.accounts?.live,orders=sim?(replay?.orders||[]):publicOrders(source,paper);
  by("strategy-discovery").hidden=paper;
  if(!paper)renderDiscovery();
@@ -475,8 +481,8 @@ function render(){
  points=s.chart;const available=sim?!!replay:source?.available&&Array.isArray(source?.details?.settledOrders);
  metric("roi",available?money(s.net,true):"—",s.net);const badge=by("return-denominator");badge.hidden=!available||s.rate===null;badge.textContent="利润率 "+percent(s.rate);badge.className="console-rate "+(s.rate>0?"up":s.rate<0?"down":"");
  by("coverage").textContent=n?(range==="default"&&!paper?"12/25 – "+date(s.sorted.at(-1).endTs):date(points[0].t)+" – "+date(points.at(-1).t)):"暂无已结算订单";
- by("history-count").textContent="已结算 "+fmt(n)+" 笔";by("curve-dd").textContent="最大回撤 "+(n&&s.ddPct!==null?s.ddPct.toFixed(2)+"%":"—");
- metric("principal",numeric(s.principal));by("principal-label").textContent=paper?"纸面初始本金":"区间估算本金";metric("equity",numeric(sim?(config?config.initial+s.net:null):source?.details?.equity));
+ by("history-count").textContent="已结算 "+fmt(n)+" 笔";by("curve-dd").textContent="最大回撤 "+(n?(paper&&s.ddPct!==null?s.ddPct.toFixed(2)+"%":numeric(s.dd)+" U"):"—");
+ metric("principal",paper?numeric(s.principal):"待校正");by("principal-label").textContent=paper?"纸面初始本金":"账户收益率";metric("equity",numeric(sim?(config?config.initial+s.net:null):source?.details?.equity));
  const directional=s.wins+s.losses;metric("winrate",directional?(100*s.wins/directional).toFixed(1)+"%":"—");metric("ring-count",fmt(n)+" 笔");
  for(const k of ["wins","losses","ties"])metric(k,fmt(s[k])+" 笔");
  by("ring").style.setProperty("--gap",s.wins&&s.losses?"1%":"0%");by("ring").style.setProperty("--wins",(n?100*s.wins/n:0)+"%");by("ring").style.setProperty("--decided",(n?100*directional/n:0)+"%");

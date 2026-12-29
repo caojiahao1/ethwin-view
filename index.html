@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ETHWIN · 业绩观摩</title>
 <link rel="icon" href="./ethwin-brand.png?v=1" type="image/png"><link rel="apple-touch-icon" href="./ethwin-brand.png?v=1">
-<link rel="stylesheet" href="style.css?v=observer-v19"><script defer src="snapshot.js"></script><script defer src="history.js"></script><script defer src="replay.js?v=10"></script><script defer src="app.js?v=observer-v19"></script>
+<link rel="stylesheet" href="style.css?v=observer-v20"><script defer src="snapshot.js"></script><script defer src="history.js"></script><script defer src="replay.js?v=10"></script><script defer src="app.js?v=observer-v20"></script>
 </head>
 <body><div class="shell">
 <header class="topbar">
@@ -27,13 +27,14 @@
 <div class="line"><h2 id="curve-title">累计净收益</h2><div class="segmented" aria-label="历史范围"><button type="button" id="sync-range" data-range="sync" aria-pressed="false" hidden>实盘同期</button><button type="button" data-range="default" id="default-range" aria-pressed="true">12/25 起</button><button type="button" data-range="all" aria-pressed="false">全部</button><button type="button" data-range="today" aria-pressed="false">今天</button><button type="button" data-range="24h" aria-pressed="false">24h</button><button type="button" data-range="7" aria-pressed="false">7天</button><button type="button" data-range="30" aria-pressed="false">30天</button></div></div>
 <div class="value"><strong id="roi">—</strong> USDT<span id="return-denominator" hidden></span></div>
 <div class="meta"><span id="coverage"></span><i></i><span id="history-count"></span><i></i><span id="curve-dd"></span></div>
+<p id="sample-note" class="sample-note" hidden></p>
 <div id="chart" role="img" aria-label="逐笔累计净收益折线图"></div>
 </article>
 <article class="card account">
 <div class="line"><h2 id="equity-title">当前权益</h2><span id="asof"></span></div>
 <div class="value"><strong id="equity">—</strong> USDT</div>
-<p id="funding-note" class="funding-note">2026 年 12 月 29 日 14:00，实盘资金由 200 U 调整为 1,000 U。区间估算本金和收益率尚未校正这次资金调整。</p>
-<div class="stats"><div><span id="principal-label">区间估算本金</span><b id="principal"></b></div><div>已结算笔数<b id="ring-count"></b></div></div>
+<p id="funding-note" class="funding-note">12 月 29 日 14:00 增资后，账户收益率与回撤率暂停展示，待出入金流水校正。</p>
+<div class="stats"><div><span id="principal-label">账户收益率</span><b id="principal"></b></div><div>已结算笔数<b id="ring-count"></b></div></div>
 <div class="performance">
 <div id="ring"><div><b id="winrate">—</b>胜率</div></div>
 <div id="legend"><div><span>盈利</span><b id="wins"></b></div><div><span>亏损</span><b id="losses"></b></div><div><span>平局</span><b id="ties"></b></div></div>
@@ -72,6 +73,7 @@
  <div class="section-head"><div><h2 id="comparison-title">同期订单胜负差异</h2><p id="comparison-period"></p></div>
  <button id="same-window" type="button">按实盘区间重跑</button></div>
  <div class="compare-stats" id="compare-stats"></div>
+ <p class="comparison-explain">回测按历史信号模拟，实盘按实际成交结算。即使方向相同，开仓价差也可能让胜负相反；下注金额与未配对订单会改变总收益。下方只统计胜负相反的配对。</p>
  <div class="paired-chart-section"><h3>同期配对订单累计净收益</h3><p id="paired-chart-note"></p><div id="paired-chart" role="img" aria-label="实盘和回测配对订单累计净收益曲线"></div><div class="paired-legend"><span>● 实盘</span><span>● 回测</span></div></div>
  <p id="diff-accounting"></p>
  <div class="compare-tools">
@@ -102,7 +104,7 @@
 <section class="privacy-note"><strong>只读观摩</strong><p>实盘仅展示已结算订单，纸面回测在浏览器内使用控制台导出的脱敏历史样本，历史业绩不代表未来表现。</p></section>
 <section class="card records console-orders" aria-labelledby="orders-title"><div class="console-line console-actions"><h2 id="orders-title"><span id="order-kind">订单记录</span> <span id="orders-count">0</span></h2><div class="console-switch" aria-label="订单盈亏"><button type="button" data-order-filter="all" aria-pressed="true">全部</button><button type="button" data-order-filter="wins" aria-pressed="false">盈利</button><button type="button" data-order-filter="losses" aria-pressed="false">亏损</button></div><select id="order-side" aria-label="方向"><option value="">全部方向</option><option value="UP">看涨</option><option value="DOWN">看跌</option></select></div><div class="table-scroll"><table class="orders-table"><thead><tr><th>开仓时间 ↓</th><th>策略</th><th>方向</th><th>金额 (USDT)</th><th>开仓价</th><th>结算价</th><th>状态</th><th>净收益 (USDT)</th><th id="paper-match-column">与本次回测</th><th></th></tr></thead><tbody id="orders-body"></tbody></table></div><div class="orders-footer"><span id="orders-total">共 0 笔</span><button class="console-pager" id="orders-prev" type="button" aria-label="上一页">‹</button><span id="orders-page">1 / 1</span><button class="console-pager" id="orders-next" type="button" aria-label="下一页">›</button></div></section>
 </main><footer><span>ETHWIN · 业绩观摩</span><span>只读结算快照 / 非投资建议</span></footer></div>
-<dialog id="method" aria-label="数据口径"><div class="section-head"><h2>数据口径</h2><button type="button" id="method-close" class="subtle">关闭 ×</button></div><dl><dt>静态回测</dt><dd>与控制台共用历史回测规则，使用控制台导出的脱敏历史信号，仅纳入开仓和结算均在区间内的已结束样本，剔除休市时段。按北京时间开仓顺序重算，先结算到期订单，再检查可用资金和总敞口。同一时刻依次处理盘口优势、周度ET开盘、5m收盘模型。盈利按注额的 80% 计算，亏损扣除注额，平局返还。只在本页计算，不同步控制台。包含资金和敞口筛选前的候选记录。没有可靠结算结果的记录不参与回测。</dd><dt>累计收益率</dt><dd>累计已结算净收益除以起始本金；首图累计净收益按每笔结算时间排列，如控制台。静态回测使用所填初始资金；实盘使用控制台同口径的估算起始权益（当前权益减去累计已实现盈亏），未单独校正出入金；不等同于审计净值收益率。无可确认本金时不绘制，回测按所选策略共用一份本金。</dd><dt>投入回报率</dt><dd>已结算净收益 ÷ 已结算投入本金；累计回报率使用从记录开始的累计投入作分母，并非以账户净值为分母。</dd><dt>胜率</dt><dd>盈利笔数 ÷（盈利笔数 + 亏损笔数）；平局参与结算笔数统计但不计入胜率。</dd><dt>最大回撤</dt><dd>与控制台口径一致：逐笔累计净收益自峰值到谷值的最大回落金额，除以区间最高估算权益。交易笔数按有结算订单的日期计算。</dd><dt>同步和数据限制</dt><dd>权益为全账户快照，净收益及实盘估算本金随区间调整；默认实盘从北京时间 2026-12-25 00:00 起；逐笔曲线按结算时间累计，订单展示开仓/结算时间、策略、方向、投入、价格及盈亏，但不公开订单 ID、未结算订单、实时信号或模型参数。“未标注策略”表示无法确认归因。回测仅为历史模拟，实盘为已结算真实账户记录。</dd></dl></dialog>
+<dialog id="method" aria-label="数据口径"><div class="section-head"><h2>数据口径</h2><button type="button" id="method-close" class="subtle">关闭 ×</button></div><dl><dt>静态回测</dt><dd>与控制台共用历史回测规则，使用控制台导出的脱敏历史信号，仅纳入开仓和结算均在区间内的已结束样本，剔除休市时段。按北京时间开仓顺序重算，先结算到期订单，再检查可用资金和总敞口。同一时刻依次处理盘口优势、周度ET开盘、5m收盘模型。盈利按注额的 80% 计算，亏损扣除注额，平局返还。只在本页计算，不同步控制台。包含资金和敞口筛选前的候选记录。没有可靠结算结果的记录不参与回测。</dd><dt>账户收益率</dt><dd>纸面回测使用所填初始资金作分母。实盘在 2026 年 12 月 29 日增资后，缺少完整出入金流水，暂不展示账户收益率、估算本金或回撤率；逐笔净收益与回撤金额仍按已结算订单统计。</dd><dt>投入回报率</dt><dd>已结算净收益 ÷ 已结算投入本金；累计回报率使用从记录开始的累计投入作分母，并非以账户净值为分母。</dd><dt>胜率</dt><dd>盈利笔数 ÷（盈利笔数 + 亏损笔数）；平局参与结算笔数统计但不计入胜率。</dd><dt>最大回撤</dt><dd>与控制台口径一致：逐笔累计净收益自峰值到谷值的最大回落金额。回撤率需要可靠的账户本金，实盘暂不展示。交易笔数按有结算订单的日期计算。</dd><dt>同步和数据限制</dt><dd>权益为全账户快照，净收益随区间调整；默认实盘从北京时间 2026-12-25 00:00 起；逐笔曲线按结算时间累计，订单展示开仓/结算时间、策略、方向、投入、价格及盈亏，但不公开订单 ID、未结算订单、实时信号或模型参数。“未标注策略”表示无法确认归因。回测仅为历史模拟，实盘为已结算真实账户记录。</dd></dl></dialog>
 <dialog id="contact-dialog" aria-labelledby="contact-title"><div class="section-head"><h2 id="contact-title">联系作者</h2><button type="button" id="contact-close">关闭 ×</button></div><div class="contact-details"><div><span>QQ</span><strong>752465849</strong></div><div><span>电话</span><a href="tel:17687141335">17687141335</a></div></div></dialog>
 <dialog id="order-detail" aria-label="订单详情"><div class="section-head"><h2>订单详情</h2><button type="button" class="subtle" id="order-close">关闭 ×</button></div><dl id="order-detail-body"></dl></dialog>
 <dialog id="strategy-detail" aria-labelledby="strategy-detail-title"><div class="section-head"><div><h2 id="strategy-detail-title"></h2><p id="strategy-detail-period"></p></div><button type="button" id="strategy-close">关闭 ×</button></div><div id="strategy-detail-content"></div><button type="button" id="strategy-replay">用此策略回测</button></dialog>
