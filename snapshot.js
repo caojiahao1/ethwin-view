@@ -4,8 +4,8 @@ window.ETHWIN_SNAPSHOT = {
     "paper": {
       "available": true,
       "fresh": true,
-      "checkedHour": "2026-12-29T13:00+08:00",
-      "checkedTs": 1798523825,
+      "checkedHour": "2026-12-29T14:00+08:00",
+      "checkedTs": 1798525351,
       "views": {
         "all": [
           {
@@ -15,18 +15,18 @@ window.ETHWIN_SNAPSHOT = {
             "ties": 0,
             "roiPct": 32.6,
             "cumulativeRoiPct": 32.6,
-            "dailyReturnPct": 31.0,
-            "cumulativeReturnPct": 31.0
+            "dailyReturnPct": 6.2,
+            "cumulativeReturnPct": 6.2
           },
           {
             "day": "2026-12-29",
-            "wins": 6,
+            "wins": 5,
             "losses": 4,
             "ties": 0,
-            "roiPct": 8.0,
-            "cumulativeRoiPct": 24.1,
-            "dailyReturnPct": 4.0,
-            "cumulativeReturnPct": 35.0
+            "roiPct": 0.0,
+            "cumulativeRoiPct": 22.1,
+            "dailyReturnPct": 0.0,
+            "cumulativeReturnPct": 6.2
           }
         ],
         "5": [
@@ -37,8 +37,8 @@ window.ETHWIN_SNAPSHOT = {
             "ties": 0,
             "roiPct": 44.0,
             "cumulativeRoiPct": 44.0,
-            "dailyReturnPct": 22.0,
-            "cumulativeReturnPct": 22.0
+            "dailyReturnPct": 4.4,
+            "cumulativeReturnPct": 4.4
           },
           {
             "day": "2026-12-29",
@@ -47,8 +47,8 @@ window.ETHWIN_SNAPSHOT = {
             "ties": 0,
             "roiPct": -28.0,
             "cumulativeRoiPct": 20.0,
-            "dailyReturnPct": -7.0,
-            "cumulativeReturnPct": 15.0
+            "dailyReturnPct": -1.4,
+            "cumulativeReturnPct": 3.0
           }
         ],
         "15": [
@@ -59,42 +59,42 @@ window.ETHWIN_SNAPSHOT = {
             "ties": 0,
             "roiPct": 20.0,
             "cumulativeRoiPct": 20.0,
-            "dailyReturnPct": 9.0,
-            "cumulativeReturnPct": 9.0
+            "dailyReturnPct": 1.8,
+            "cumulativeReturnPct": 1.8
           },
           {
             "day": "2026-12-29",
-            "wins": 4,
+            "wins": 3,
             "losses": 1,
             "ties": 0,
-            "roiPct": 44.0,
-            "cumulativeRoiPct": 28.6,
-            "dailyReturnPct": 11.0,
-            "cumulativeReturnPct": 20.0
+            "roiPct": 35.0,
+            "cumulativeRoiPct": 24.6,
+            "dailyReturnPct": 1.4,
+            "cumulativeReturnPct": 3.2
           }
         ]
       },
       "returnBasis": "paper_initial",
       "details": {
-        "netPnl": 35.0,
-        "equity": 135.0,
-        "principal": 100.0,
+        "netPnl": 62.0,
+        "equity": 1062.0,
+        "principal": 1000.0,
         "strategyOverview": [
           {
             "group": "A",
-            "orders": 4,
-            "wins": 2,
+            "orders": 3,
+            "wins": 1,
             "losses": 2,
             "ties": 0,
-            "netPnl": -2.0,
-            "roiPct": -10.0,
+            "netPnl": -12.0,
+            "roiPct": -40.0,
             "recent7": {
-              "orders": 4,
-              "wins": 2,
+              "orders": 3,
+              "wins": 1,
               "losses": 2,
               "ties": 0,
-              "netPnl": -2.0,
-              "roiPct": -10.0
+              "netPnl": -12.0,
+              "roiPct": -40.0
             }
           },
           {
@@ -103,14 +103,14 @@ window.ETHWIN_SNAPSHOT = {
             "wins": 10,
             "losses": 5,
             "ties": 0,
-            "netPnl": 15.0,
+            "netPnl": 30.0,
             "roiPct": 20.0,
             "recent7": {
               "orders": 15,
               "wins": 10,
               "losses": 5,
               "ties": 0,
-              "netPnl": 15.0,
+              "netPnl": 30.0,
               "roiPct": 20.0
             }
           },
@@ -120,14 +120,14 @@ window.ETHWIN_SNAPSHOT = {
             "wins": 8,
             "losses": 2,
             "ties": 0,
-            "netPnl": 22.0,
+            "netPnl": 44.0,
             "roiPct": 44.0,
             "recent7": {
               "orders": 10,
               "wins": 8,
               "losses": 2,
               "ties": 0,
-              "netPnl": 22.0,
+              "netPnl": 44.0,
               "roiPct": 44.0
             }
           },
@@ -158,10 +158,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1578.760233,
             "exitPrice": 1577.239535,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "5"
           },
           {
@@ -172,10 +172,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "C",
             "direction": "UP",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1559.041163,
             "exitPrice": 1559.116279,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "15"
           },
           {
@@ -186,10 +186,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "UP",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1554.774884,
             "exitPrice": 1557.194651,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "5"
           },
           {
@@ -200,10 +200,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "A",
             "direction": "UP",
             "outcome": "losses",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1557.283488,
             "exitPrice": 1556.585814,
-            "pnl": -5.0,
+            "pnl": -10.0,
             "group": "15"
           },
           {
@@ -214,10 +214,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "C",
             "direction": "UP",
             "outcome": "losses",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1557.283488,
             "exitPrice": 1556.664186,
-            "pnl": -5.0,
+            "pnl": -10.0,
             "group": "15"
           },
           {
@@ -228,10 +228,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "C",
             "direction": "UP",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1556.760465,
             "exitPrice": 1557.097907,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "15"
           },
           {
@@ -242,10 +242,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "C",
             "direction": "UP",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1555.695581,
             "exitPrice": 1557.403488,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "15"
           },
           {
@@ -256,10 +256,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "UP",
             "outcome": "losses",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1537.585116,
             "exitPrice": 1532.633488,
-            "pnl": -5.0,
+            "pnl": -10.0,
             "group": "5"
           },
           {
@@ -270,10 +270,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "C",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1535.804884,
             "exitPrice": 1533.53907,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "15"
           },
           {
@@ -284,10 +284,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "UP",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1533.53907,
             "exitPrice": 1534.661395,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "5"
           },
           {
@@ -298,10 +298,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "DOWN",
             "outcome": "losses",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1539.176512,
             "exitPrice": 1539.417209,
-            "pnl": -5.0,
+            "pnl": -10.0,
             "group": "5"
           },
           {
@@ -312,10 +312,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "C",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1539.386977,
             "exitPrice": 1539.008372,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "15"
           },
           {
@@ -326,10 +326,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "UP",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1529.206744,
             "exitPrice": 1530.134419,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "5"
           },
           {
@@ -340,10 +340,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "C",
             "direction": "DOWN",
             "outcome": "losses",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1534.265581,
             "exitPrice": 1536.234419,
-            "pnl": -5.0,
+            "pnl": -10.0,
             "group": "15"
           },
           {
@@ -354,10 +354,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1551.349302,
             "exitPrice": 1541.439535,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "5"
           },
           {
@@ -368,10 +368,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "C",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1549.414651,
             "exitPrice": 1543.925349,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "15"
           },
           {
@@ -382,10 +382,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1541.933256,
             "exitPrice": 1539.944419,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "5"
           },
           {
@@ -396,10 +396,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1543.028605,
             "exitPrice": 1540.897674,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "5"
           },
           {
@@ -410,10 +410,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1540.897674,
             "exitPrice": 1540.593953,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "5"
           },
           {
@@ -424,10 +424,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "DOWN",
             "outcome": "losses",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1540.5,
             "exitPrice": 1542.854651,
-            "pnl": -5.0,
+            "pnl": -10.0,
             "group": "5"
           },
           {
@@ -438,10 +438,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "C",
             "direction": "UP",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1541.637209,
             "exitPrice": 1541.831395,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "15"
           },
           {
@@ -452,10 +452,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "DOWN",
             "outcome": "losses",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1546.112326,
             "exitPrice": 1546.331395,
-            "pnl": -5.0,
+            "pnl": -10.0,
             "group": "5"
           },
           {
@@ -466,25 +466,11 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1558.135116,
             "exitPrice": 1552.12907,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "5"
-          },
-          {
-            "paperMatch": null,
-            "openTs": 1798489800,
-            "endTs": 1798490400,
-            "day": "2026-12-29",
-            "strategy": "A",
-            "direction": "DOWN",
-            "outcome": "wins",
-            "amount": 5.0,
-            "entryPrice": 1555.74186,
-            "exitPrice": 1552.982558,
-            "pnl": 4.0,
-            "group": "15"
           },
           {
             "paperMatch": null,
@@ -494,10 +480,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "C",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1555.74186,
             "exitPrice": 1553.365814,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "15"
           },
           {
@@ -508,10 +494,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "DOWN",
             "outcome": "losses",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1558.112558,
             "exitPrice": 1562.017442,
-            "pnl": -5.0,
+            "pnl": -10.0,
             "group": "5"
           },
           {
@@ -522,10 +508,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "A",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1562.875581,
             "exitPrice": 1561.671163,
-            "pnl": 4.0,
+            "pnl": 8.0,
             "group": "15"
           },
           {
@@ -536,10 +522,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "A",
             "direction": "DOWN",
             "outcome": "losses",
-            "amount": 5.0,
+            "amount": 10.0,
             "entryPrice": 1560.004186,
             "exitPrice": 1560.763488,
-            "pnl": -5.0,
+            "pnl": -10.0,
             "group": "15"
           },
           {
@@ -550,10 +536,10 @@ window.ETHWIN_SNAPSHOT = {
             "strategy": "B",
             "direction": "DOWN",
             "outcome": "wins",
-            "amount": 5.0,
-            "entryPrice": 1584.87814,
-            "exitPrice": 1583.656512,
-            "pnl": 4.0,
+            "amount": 10.0,
+            "entryPrice": 1584.893023,
+            "exitPrice": 1583.233953,
+            "pnl": 8.0,
             "group": "5"
           }
         ],
@@ -563,8 +549,8 @@ window.ETHWIN_SNAPSHOT = {
     "live": {
       "available": true,
       "fresh": true,
-      "checkedHour": "2026-12-29T13:00+08:00",
-      "checkedTs": 1798523825,
+      "checkedHour": "2026-12-29T14:00+08:00",
+      "checkedTs": 1798525351,
       "views": {
         "all": [
           {
@@ -574,8 +560,8 @@ window.ETHWIN_SNAPSHOT = {
             "ties": 0,
             "roiPct": -100.0,
             "cumulativeRoiPct": -100.0,
-            "dailyReturnPct": -2.4,
-            "cumulativeReturnPct": -2.4
+            "dailyReturnPct": -0.5,
+            "cumulativeReturnPct": -0.5
           },
           {
             "day": "2026-12-25",
@@ -584,8 +570,8 @@ window.ETHWIN_SNAPSHOT = {
             "ties": 0,
             "roiPct": 2.9,
             "cumulativeRoiPct": -1.8,
-            "dailyReturnPct": 1.5,
-            "cumulativeReturnPct": -1.0
+            "dailyReturnPct": 0.3,
+            "cumulativeReturnPct": -0.2
           },
           {
             "day": "2026-12-26",
@@ -594,8 +580,8 @@ window.ETHWIN_SNAPSHOT = {
             "ties": 0,
             "roiPct": 28.6,
             "cumulativeRoiPct": 5.5,
-            "dailyReturnPct": 4.9,
-            "cumulativeReturnPct": 3.9
+            "dailyReturnPct": 1.0,
+            "cumulativeReturnPct": 0.8
           },
           {
             "day": "2026-12-28",
@@ -604,8 +590,8 @@ window.ETHWIN_SNAPSHOT = {
             "ties": 0,
             "roiPct": 38.5,
             "cumulativeRoiPct": 15.7,
-            "dailyReturnPct": 12.2,
-            "cumulativeReturnPct": 16.1
+            "dailyReturnPct": 2.5,
+            "cumulativeReturnPct": 3.3
           },
           {
             "day": "2026-12-29",
@@ -614,16 +600,16 @@ window.ETHWIN_SNAPSHOT = {
             "ties": 0,
             "roiPct": 12.5,
             "cumulativeRoiPct": 15.2,
-            "dailyReturnPct": 2.4,
-            "cumulativeReturnPct": 18.5
+            "dailyReturnPct": 0.5,
+            "cumulativeReturnPct": 3.8
           }
         ]
       },
       "returnBasis": "estimated_start_equity",
       "details": {
         "netPnl": 38.0,
-        "equity": 243.25,
-        "principal": 205.25,
+        "equity": 1033.17,
+        "principal": 995.17,
         "strategyOverview": [
           {
             "group": "A",
@@ -1340,7 +1326,7 @@ window.ETHWIN_SNAPSHOT = {
             "group": null
           },
           {
-            "paperMatch": "match",
+            "paperMatch": "paper_missing",
             "openTs": 1798489808,
             "endTs": 1798490408,
             "day": "2026-12-29",
@@ -1402,7 +1388,7 @@ window.ETHWIN_SNAPSHOT = {
   },
   "backtest": {
     "fresh": true,
-    "checkedHour": "2026-12-29T13:00+08:00",
+    "checkedHour": "2026-12-29T14:00+08:00",
     "strategies": [
       {
         "group": "A",
