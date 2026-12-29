@@ -516,8 +516,17 @@ function render(){
  metric("best-day",percent(best?.roi),best?.roi);by("best-date").textContent=best?.day||"—";metric("worst-day",percent(worst?.roi),worst?.roi);by("worst-date").textContent=worst?.day||"—";
  metric("drawback",n&&s.ddPct!==null?s.ddPct.toFixed(2)+"%":"—");by("drawback-money").textContent=n?"最大回撤金额 "+formatMoney(s.dd):"暂无已结算记录";
  metric("max-count",days.length?fmt(Math.max(...days.map(d=>d.n)))+" 笔":"—");metric("avg-count",days.length?(n/days.length).toFixed(1)+" 笔":"—");metric("min-count",days.length?fmt(Math.min(...days.map(d=>d.n)))+" 笔":"—");
- const daily=by("daily-body");daily.replaceChildren();for(const d of ascending?days:days.slice().reverse()){const decided=d.wins+d.losses;tableRow(daily,[d.day,fmt(d.n),fmt(d.wins),fmt(d.losses),fmt(d.ties),decided?(100*d.wins/decided).toFixed(1)+"%":"—",percent(d.roi),percent(d.returnPct)],{2:d.wins?"gain":"",3:d.losses?"loss":"",6:tone(d.roi),7:tone(d.returnPct)})}
- if(!days.length)emptyTable(daily,8,"当前范围暂无已结算记录");by("record-count").textContent="显示 "+days.length+" 个结算日，共 "+fmt(n)+" 笔已结算";
+ const daily=by("daily-body");
+ daily.replaceChildren();
+ for(const d of ascending?days:days.slice().reverse()){
+  const decided=d.wins+d.losses;
+  const net=Math.abs(d.net)<0.005?0:d.net;
+  tableRow(daily,[d.day,money(net,true),fmt(d.n),fmt(d.wins),fmt(d.losses),fmt(d.ties),
+   decided?(100*d.wins/decided).toFixed(1)+"%":"—",percent(d.roi),percent(d.returnPct)],
+   {1:tone(net),3:d.wins?"gain":"",4:d.losses?"loss":"",7:tone(d.roi),8:tone(d.returnPct)});
+ }
+ if(!days.length)emptyTable(daily,9,"当前范围暂无已结算记录");
+ by("record-count").textContent="显示 "+days.length+" 个结算日，共 "+fmt(n)+" 笔已结算";
  renderBacktest();renderTodayOrders(paper?orders:liveRows,paper);renderOrders(orders,paper);draw();
 }
 function active(selector,key,value){document.querySelectorAll(selector).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[key]===value)))}
