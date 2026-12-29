@@ -4,7 +4,7 @@ window.ETHWIN_SNAPSHOT = {
     "paper": {
       "available": true,
       "fresh": true,
-      "checkedHour": "2026-12-29T11:00+08:00",
+      "checkedHour": "2026-12-29T12:00+08:00",
       "views": {
         "all": [
           {
@@ -17,11 +17,11 @@ window.ETHWIN_SNAPSHOT = {
           },
           {
             "day": "2026-12-29",
-            "wins": 5,
+            "wins": 6,
             "losses": 4,
             "ties": 0,
-            "roiPct": 0.0,
-            "cumulativeRoiPct": 22.1
+            "roiPct": 8.0,
+            "cumulativeRoiPct": 24.1
           }
         ],
         "5": [
@@ -35,11 +35,11 @@ window.ETHWIN_SNAPSHOT = {
           },
           {
             "day": "2026-12-29",
-            "wins": 1,
+            "wins": 2,
             "losses": 3,
             "ties": 0,
-            "roiPct": -55.0,
-            "cumulativeRoiPct": 15.7
+            "roiPct": -28.0,
+            "cumulativeRoiPct": 20.0
           }
         ],
         "15": [
@@ -65,7 +65,7 @@ window.ETHWIN_SNAPSHOT = {
     "live": {
       "available": true,
       "fresh": true,
-      "checkedHour": "2026-12-29T11:00+08:00",
+      "checkedHour": "2026-12-29T12:00+08:00",
       "views": {
         "all": [
           {
@@ -102,11 +102,11 @@ window.ETHWIN_SNAPSHOT = {
           },
           {
             "day": "2026-12-29",
-            "wins": 4,
+            "wins": 5,
             "losses": 3,
             "ties": 0,
-            "roiPct": 2.9,
-            "cumulativeRoiPct": 13.9
+            "roiPct": 12.5,
+            "cumulativeRoiPct": 15.2
           }
         ]
       }
