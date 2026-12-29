@@ -245,22 +245,24 @@ dd{margin:5px 0;color:var(--sub);line-height:1.7}
 #paper-config summary::marker{color:var(--blue)}
 #paper-config-text{margin-left:8px;font-size:12px;font-weight:400;color:var(--sub)}
 #paper-config[open] #paper-config-text{display:none}
-#paper-config:not([open])+p{margin-top:4px}
-#paperBar:has(#paper-config:not([open])){padding-block:12px}
-@media(max-width:620px){#paper-config-text{display:block;margin:0}}
+#paper-config:not([open]) summary{margin-bottom:0}
+#paperBar:has(#paper-config:not([open])){padding-block:10px}
+#paper-feedback:empty{display:none}
 
 #jump-compare{color:var(--blue);font-weight:600}
 #comparison{scroll-margin-top:12px}
-.compare-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:0 28px}
-.compare-stats div{padding:16px;border-radius:18px;background:#ffffff8f;border:1px solid white}
-.compare-stats span,#compare-totals,.diff-date,.diff-kind small{font-size:12px;color:var(--sub)}
-.compare-stats strong{display:block;font-size:22px;margin-top:4px;overflow-wrap:anywhere;font-weight:600}
-.compare-tools,#compare-totals{padding:12px 28px}
-.compare-tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:0}
-#diff-tabs{flex-wrap:wrap;border-radius:18px}
-#diff-tabs button{padding:0 12px}
-.diff-kind{font-weight:600}
-.diff-kind small{display:block;font-weight:400}
+#diff-count{display:inline-block;vertical-align:middle}
+#comparison-period{color:var(--sub);font-size:12px}
+#compare-table{font-variant-numeric:tabular-nums}
+#compare-table :is(td,th):nth-child(3){text-align:center}
+#diff-body td:nth-child(n+4){font-weight:600}
+#diff-body td:nth-child(6)::after{content:"›";margin-left:18px;color:var(--sub);font-size:16px}
+.result-badge{display:inline-block;font-size:12px;line-height:20px;min-width:24px;text-align:center;margin-right:7px;border-radius:6px}
+.gain .result-badge{background:#2563eb14}
+.loss .result-badge{background:#dc262612}
+#diff-pager{padding-block:8px}
+#diff-help summary{width:fit-content}
+#same-window{margin-top:10px}
 #diff-prev{margin-left:auto}
 #diff-help summary{cursor:pointer;font-weight:600}
 #diff-help p{margin-top:8px}
@@ -269,46 +271,32 @@ dd{margin:5px 0;color:var(--sub);line-height:1.7}
 #diff-fields>div{display:grid;grid-template-columns:1fr 1.6fr 1.6fr;gap:6px;padding:10px 0;border-top:1px solid var(--edge);font-size:13px}
 #diff-fields span{color:var(--sub)}
 #diff-fields b{text-align:right;font-weight:600;overflow-wrap:anywhere}
-@media(max-width:800px){
- .compare-stats{grid-template-columns:1fr 1fr;gap:8px;padding:0 15px}
- .compare-stats div{padding:10px}
- .compare-stats strong{font-size:17px}
- .compare-tools,#compare-totals{padding-inline:15px}
- #diff-tabs button{font-size:12px;padding:0 8px}
- #comparison .section-head{gap:8px}
- #comparison .orders-footer{gap:6px}
- #diff-count{flex:1}
- #compare-table,#compare-table tbody{display:block}
- #compare-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- #compare-table tr[tabindex]{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;border-top:1px solid var(--edge);padding:12px 16px}
- #compare-table tr[tabindex] td{padding:0;border:none;background:none;height:auto;white-space:normal;font-size:12px;text-align:left}
- #compare-table tr[tabindex] td:nth-child(2){text-align:right}
- #compare-table td:nth-child(3),#compare-table td:nth-child(8){grid-column:1/-1}
- #compare-table td:nth-child(4):before{content:"实盘 "}
- #compare-table td:nth-child(5):before{content:"回测 "}
- #compare-table td:nth-child(8):before{content:"差额 "}
- #compare-table td:nth-child(8):after{content:" U"}
- #compare-table td:before,#compare-table td:after{color:var(--sub)}
-}
-
-#diff-accounting:not(:empty){font-size:12px;color:#805000;padding:0 28px 12px}
+#diff-accounting:not(:empty){color:#805000}
 #same-window:disabled{opacity:.55;cursor:default}
 #diff-coverage{overflow-wrap:anywhere}
-@media(max-width:620px){#diff-accounting:not(:empty){padding-inline:15px}.paper-match{overflow-wrap:anywhere;max-width:92px;white-space:normal}}
-
-#diff-tabs button:after{content:attr(data-count);font-size:11px;font-weight:600}
-#diff-tabs button{gap:5px;padding-inline:10px}
-#diff-attribution:not(:empty){display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 28px 12px;color:var(--sub);font-size:12px}
-#diff-attribution:not(:empty):before{content:"差额拆分";font-weight:600}
-#diff-attribution b{font-weight:600}
-#diff-skipped:not(:empty){padding:0 28px 12px;color:var(--sub);font-size:12px}
-@media(max-width:800px){#diff-attribution:not(:empty),#diff-skipped:not(:empty){padding-inline:15px}}
+@media(max-width:800px){
+ #comparison .section-head{gap:4px 12px}
+ #comparison .orders-footer{gap:6px}
+ #compare-table,#compare-table tbody{display:block}
+ #compare-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #compare-table tr[tabindex]{display:grid;grid-template-columns:1fr 1fr auto;gap:8px 6px;align-items:center;border-top:1px solid var(--edge);padding:12px 16px}
+ #compare-table tr[tabindex] td{position:static;padding:0;border:none;background:none;height:auto;white-space:normal;font-size:12px;text-align:left}
+ #compare-table tr[tabindex] td:nth-child(3){text-align:right}
+ #compare-table tr[tabindex] td:nth-child(4)::before{content:"实盘"}
+ #compare-table tr[tabindex] td:nth-child(5)::before{content:"回测"}
+ #compare-table tr[tabindex] td::before{color:var(--sub);font-weight:400;margin-right:5px}
+ #compare-table tr[tabindex] td:nth-child(6){font-size:0;text-align:right}
+ #compare-table .result-badge{font-size:11px;line-height:18px;min-width:19px;margin-right:4px}
+ #compare-table .empty-cell{display:block;white-space:normal;height:auto;padding:18px;text-align:center}
+}
+@media(max-width:620px){.paper-match{overflow-wrap:anywhere;max-width:92px;white-space:normal}}
+@media(max-width:380px){
+ #compare-table tr[tabindex]{padding-inline:12px}
+ #paper-config-text{margin-left:4px;font-size:11px}
+}
 .strategy-discovery{margin:4px 0 22px}.discovery-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:0 4px 12px}.discovery-heading h2{font-size:20px}.discovery-heading p,.discovery-heading>span,.strategy-card p,#strategy-detail-period{color:var(--sub);font-size:12px;margin:5px 0 0}.strategy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.strategy-card{padding:20px 22px;border-radius:22px}.strategy-card h3{font-size:16px;margin:0}.strategy-card p{min-height:34px}.strategy-card dl{display:grid;grid-template-columns:repeat(2,1fr);gap:13px 10px;margin:15px 0}.strategy-card dt{color:var(--sub);font-size:12px}.strategy-card dd{margin:3px 0 0;font-size:18px;font-weight:650}.strategy-card button{width:100%;justify-content:center}.strategy-months{display:grid;gap:8px}.strategy-months>div{display:flex;justify-content:space-between;gap:20px;padding:9px 12px;background:#edf3ff;border-radius:10px}#strategy-detail{width:min(620px,calc(100vw - 32px));max-height:85vh;overflow:auto}#strategy-detail h3{font-size:14px;margin:22px 0 10px}#strategy-detail-content>p{color:var(--sub)}#strategy-replay{margin-top:22px}.strategy-card dd.gain,.strategy-months b.gain{color:var(--positive)}.strategy-card dd.loss,.strategy-months b.loss{color:var(--negative)}@media(max-width:760px){.strategy-grid{grid-template-columns:1fr}.discovery-heading{align-items:start;flex-direction:column}.strategy-card p{min-height:0}.strategy-card dl{grid-template-columns:repeat(4,1fr)}.strategy-card dd{font-size:15px}}@media(max-width:410px){.strategy-card dl{grid-template-columns:repeat(2,1fr)}}
-.paired-chart-section{padding:16px 28px;border-top:1px solid var(--edge)}.paired-chart-section h3{font-size:14px;margin:0}.paired-chart-section p{font-size:12px;color:var(--sub);margin:5px 0 12px}#paired-chart{height:160px;background:linear-gradient(180deg,#f4f8ff,#ffffff80);border-radius:12px}#paired-chart svg{width:100%;height:100%}.paired-legend{display:flex;gap:18px;margin-top:8px;font-size:12px;color:#235dfa}.paired-legend span+span{color:#a36917}@media(max-width:760px){.paired-chart-section{padding:15px}}
 .funding-note{margin:-8px 0 16px;color:var(--sub);font-size:12px;line-height:1.5}
 .sample-note{width:max-content;max-width:100%;margin:14px 0 0;padding:6px 10px;border:1px solid #9db4e550;border-radius:10px;background:#edf3ffb8;color:#4b6183;font-size:12px;line-height:1.4}
-.comparison-explain{margin:0;padding:0 28px 16px;color:var(--sub);font-size:12px;line-height:1.6}
-@media(max-width:620px){.comparison-explain{padding-inline:16px}}
 
 
 .contact-author{grid-column:3;grid-row:1;justify-self:center;justify-content:center;min-width:130px;padding:10px 18px;background:#235dfa;color:#fff;border:0;border-radius:14px;font-weight:600;box-shadow:0 5px 15px #235dfa35}.contact-author:hover{background:#164acb;color:#fff}#contact-dialog{width:min(420px,calc(100vw - 32px));max-width:100%;padding:24px}.contact-details{display:grid;gap:10px;margin-top:20px}.contact-details>div{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px;border-radius:12px;background:#edf3ff}.contact-details span{color:var(--sub)}.contact-details strong,.contact-details a{font-size:18px;color:#164acb;user-select:all;text-decoration:none}@media(max-width:900px){.contact-author{grid-area:2/2/3/3;min-width:130px}.topbar{row-gap:10px}}@media(max-width:620px){nav.account-tabs{grid-area:2/1/3/3;justify-self:center}.contact-author{grid-area:3/1/4/3;min-width:145px}}@media(max-width:370px){.topbar{column-gap:6px}.contact-details strong,.contact-details a{font-size:16px}}

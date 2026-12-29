@@ -382,14 +382,21 @@ function rebuildComparison(){
  comparison=liveSource?.available?compareOrders(paperRows,liveRows,config,replay,
   Math.min(liveSource.checkedTs,paperSource.checkedTs-300)):null;
  diffPage=0;
- const select=by("diff-strategy");
- select.replaceChildren(new Option("全部策略",""));
- for(const id of config.strategies)select.add(new Option(strategyLabels[id],id));
 }
+
+function resultCell(tr,order){
+ const cell=orderCell(tr,"",tone(order.pnl));
+ const badge=document.createElement("span");
+ badge.className="result-badge";
+ badge.textContent=order.outcome==="wins"?"胜":"负";
+ cell.append(badge,money(order.pnl,true));
+}
+
 function showDifference(rec){
  const {l,r}=rec,body=by("diff-fields");
  body.replaceChildren();
- by("diff-reason").textContent=strategyLabels[rec.strategy]+" · 胜负不同";
+ const lag=Math.abs(l.openTs-r.openTs);
+ by("diff-reason").textContent=strategyLabels[rec.strategy]+" · "+(lag?"开仓相差 "+lag+" 秒":"同时开仓")+" · 差额 "+money(rec.delta,true)+" U";
  const result=t=>({wins:"盈利",losses:"亏损",ties:"平局"}[t.outcome]);
  for(const [label,format] of [["",""],["开仓时间",t=>stamp(t.openTs)],["结算时间",t=>stamp(t.endTs)],
    ["方向",sideText],["注额 (U)",t=>money(t.amount)],["开仓价",t=>numeric(t.entryPrice,6)],
@@ -406,24 +413,13 @@ function showDifference(rec){
  by("diff-dialog").showModal();
 }
 function renderComparison(){
- const data=comparison,body=by("diff-body"),stats=by("compare-stats"),id=by("diff-strategy").value;
- const ready=!!data;
- by("same-window").disabled=!liveWindow();
- by("sync-range").disabled=!liveWindow();
- body.replaceChildren();stats.replaceChildren();
- const filtered=selectOppositeOutcomes(data?.records||[],id);
- renderPairedChart((data?.records||[]).filter(r=>r.l&&r.r&&(!id||r.strategy===id)));
- const liveSum=filtered.reduce((sum,rec)=>sum+rec.l.pnl,0);
- const simSum=filtered.reduce((sum,rec)=>sum+rec.r.pnl,0);
- const difference=Math.round((liveSum-simSum)*10000)/10000;
- by("comparison-period").textContent=ready?stamp(data.start).slice(0,16)+" 至 "+stamp(data.end).slice(0,16)+
-  " · 北京时间 · 按各策略样本范围取交集"+(!liveSource.fresh||Date.now()/1000-liveSource.checkedTs>7200?" · 实盘为历史快照":""):"暂无共同可比区间";
- for(const [label,value] of [["实盘净收益",liveSum],["回测净收益",simSum],["实盘 − 回测",difference],["胜负不同",null]]){
-  const div=document.createElement("div"),title=document.createElement("span"),num=document.createElement("strong");
-  title.textContent=label;num.textContent=!ready?"—":value===null?filtered.length+" 笔":money(value,true)+" U";
-  if(ready&&value!==null)num.className=tone(value);
-  div.append(title,num);stats.append(div);
- }
+ const data=comparison,body=by("diff-body");
+ const ready=!!data,filtered=selectOppositeOutcomes(data?.records||[],"");
+ by("same-window").disabled=by("sync-range").disabled=!liveWindow();
+ body.replaceChildren();
+ by("diff-count").textContent=ready?filtered.length+" 笔":"—";
+ by("comparison-period").textContent=ready?stamp(data.start).slice(5,16)+" 至 "+stamp(data.end).slice(5,16)+
+  (!liveSource.fresh||Date.now()/1000-liveSource.checkedTs>7200?" · 历史快照":""):"暂无共同可比区间";
  by("diff-accounting").textContent=ready&&config.start<data.start?"已沿用此前回测的资金变化。按实盘区间重跑，可从初始资金重新计算。":"";
  by("diff-coverage").textContent=ready?"未纳入所选策略或归因不明 "+data.unselected+" 笔，超出策略样本范围 "+data.excluded+
   " 笔。各策略首末样本（末笔额外允许 120 秒成交延迟）："+[...data.spans].map(([k,v])=>
@@ -432,38 +428,23 @@ function renderComparison(){
  diffPage=Math.min(diffPage,pages-1);
  for(const rec of filtered.slice(diffPage*8,diffPage*8+8)){
   const tr=document.createElement("tr");tr.tabIndex=0;tr.setAttribute("aria-haspopup","dialog");
-  orderCell(tr,stamp(rec.ts).slice(5),"diff-date");
+  const {l,r}=rec;
+  orderCell(tr,stamp(l.openTs).slice(5),"diff-date");
   orderCell(tr,strategyLabels[rec.strategy]);
-  orderCell(tr,rec.l.outcome==="wins"?"实盘胜 · 回测负":"实盘负 · 回测胜","diff-kind");
-  for(const t of [rec.l,rec.r])orderCell(tr,sideText(t)+" / "+numeric(t.amount),sideClass(t));
-  for(const t of [rec.l,rec.r])orderCell(tr,money(t.pnl,true),tone(t.pnl));
+  const sameSide=l.direction===r.direction;
+  orderCell(tr,sameSide?sideText(l):"方向不同",sameSide?sideClass(l):"");
+  resultCell(tr,l);
+  resultCell(tr,r);
   orderCell(tr,money(rec.delta,true),tone(rec.delta));
   tr.onclick=()=>showDifference(rec);
   tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDifference(rec)}};
   body.append(tr);
  }
- if(!filtered.length)emptyTable(body,8,!ready?"当前范围没有可对照的订单":"当前范围没有胜负相反的配对订单");
- by("diff-count").textContent="共 "+filtered.length+" 条 · 点击查看详情";
+ if(!filtered.length)emptyTable(body,6,!ready?"当前范围没有可对照的订单":"当前范围没有胜负相反的配对订单");
+ by("diff-pager").hidden=pages<=1;
  by("diff-page").textContent=(diffPage+1)+" / "+pages;
  by("diff-prev").disabled=diffPage===0;by("diff-next").disabled=diffPage===pages-1;
 }
-function renderPairedChart(records){
- const chart=by("paired-chart");chart.replaceChildren();
- by("paired-chart-note").textContent=records.length?"同策略配对 "+records.length+" 笔 · 按各自结算时间累计 · 单位 USDT":"当前范围暂无配对订单";
- if(!records.length)return;
- const events=records.flatMap(({l,r})=>[{time:l.endTs,side:0,pnl:l.pnl},{time:r.endTs,side:1,pnl:r.pnl}]).sort((a,b)=>a.time-b.time);
- const series=[[0],[0]],times=[Math.min(...events.map(e=>e.time))];let values=[0,0];
- for(const event of events){values[event.side]+=event.pnl;times.push(event.time);series[0].push(values[0]);series[1].push(values[1])}
- const all=series.flat(),lo=Math.min(0,...all),hi=Math.max(0,...all),span=hi-lo||1,start=times[0],end=times.at(-1),width=800,height=160;
- const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox",`0 0 ${width} ${height}`);svg.setAttribute("preserveAspectRatio","none");
- for(const [i,points] of series.entries()){
-  const path=document.createElementNS(svg.namespaceURI,"polyline");
-  path.setAttribute("points",points.map((v,j)=>`${10+(end===start?j/(points.length-1):(times[j]-start)/(end-start))*(width-20)},${10+(hi-v)/span*(height-20)}`).join(" "));
-  path.setAttribute("fill","none");path.setAttribute("stroke",i?"#b07621":"#235dfa");path.setAttribute("stroke-width","3");path.setAttribute("vector-effect","non-scaling-stroke");if(i)path.setAttribute("stroke-dasharray","7 5");svg.append(path);
- }
- chart.append(svg);
-}
-by("diff-strategy").onchange=()=>{diffPage=0;renderComparison()};
 by("diff-prev").onclick=()=>{diffPage--;renderComparison()};
 by("diff-next").onclick=()=>{diffPage++;renderComparison()};
 by("diff-close").onclick=()=>by("diff-dialog").close();
@@ -515,7 +496,7 @@ function render(){
  if(sim)renderComparison();
  if(sim&&replay){
   renderReplay();
-  by("paper-config-text").textContent=config.strategies.length+" 个策略 · 初始 "+numeric(config.initial)+" U";
+  by("paper-config-text").textContent=config.strategies.length+" 个策略 · 初始 "+fmt(config.initial)+" U";
  }
  by("account-title").textContent=paper?"纸面回测":"实盘账户";by("account-description").textContent=sim?"历史信号 · 本地计算":"只读 · 仅显示已结算订单";
  by("default-range").hidden=paper;by("sync-range").hidden=!paper;
