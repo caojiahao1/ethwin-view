@@ -39,7 +39,7 @@ var _pymeth_repeat = function(count) { // nargs: 0
     return result + pattern;
 };
 var metrics, replay;
-"Pure historical replay. Rebuild the browser copy with tools/build_replay.py.\n\nInput is ordered by entry time, then C/A/B and source ID. Cash and P&L\nare integer cents. Stakes and exposure limits are whole currency units.\n";
+"Pure historical replay. Rebuild the browser copy with tools/build_replay.py.\n\nInput is ordered by entry time, then C/A/B and source ID. Cash and P&L\nare integer cents. Stakes are whole currency units. The legacy limit\nargument is ignored; only spendable cash funds simultaneous positions.\n";
 replay = function flx_replay (signals, initial_cents, limit, until) {
     var amount, cash, peak, peak_count, pending, position, profit, remaining, results, signal, stub1_seq, stub2_itr, stub3_seq, stub4_itr, trade, used;
     cash = initial_cents;
@@ -75,10 +75,6 @@ replay = function flx_replay (signals, initial_cents, limit, until) {
         }
         if ((cash < (_pyfunc_op_mult(_pyfunc_op_add(used, amount), 100)))) {
             _pymeth_append.call(results, ({skip: "funding"}));
-            continue;
-        }
-        if (((limit > 0) && ((_pyfunc_op_add(used, amount) > (limit + (1e-09)))))) {
-            _pymeth_append.call(results, ({skip: "exposure"}));
             continue;
         }
         profit = null;

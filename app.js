@@ -44,7 +44,9 @@ const formatMoney=(n,signed=false)=>Number.isFinite(n)?money(n,signed)+" USDT":"
 const stamp=t=>Number.isFinite(t)?new Date((t+28800)*1000).toISOString().replace("T"," ").slice(0,19):"—";
 const time=t=>stamp(t).slice(11), date=t=>stamp(t).slice(5,10).replace("-","/");
 const DEFAULT_LIVE=Date.parse("2026-12-25T00:00:00+08:00")/1000;
-const strategyLabels={A:"周度ET开盘",B:"5m收盘模型",C:"盘口优势",unknown:"未标注策略"};
+// Existing snapshots and replay rows use A/B/C. The period alone never identifies a strategy.
+const strategyLabels={A:"ET · 极随机树",B:"RF · 随机森林",C:"QF · 盘口共振",unknown:"未标注策略"};
+const orderStrategy=id=>["A","B","C"].includes(id)?id:"unknown";
 let account="live",range="default",ascending=false,orderFilter="all",orderSide="",orderPage=0,points=[];
 const storedRanges={live:"default",paper:"all"};
 const tone=v=>Number.isFinite(v)&&v!==0?(v>0?"gain":"loss"):"";
@@ -107,7 +109,7 @@ function renderBacktest(){
 }
 function orderDetail(r,paper){
  const body=by("order-detail-body");body.replaceChildren();
- const pairs=[["账户",paper?"纸面回测":"实盘账户"],["策略",strategyLabels[r.strategy]||strategyLabels.unknown],["方向",r.direction==="UP"?"↑ 看涨":r.direction==="DOWN"?"↓ 看跌":"—"],["金额",formatMoney(r.amount)],["开仓时间",stamp(r.openTs)],["开仓价",numeric(r.entryPrice,6)],["结算时间",stamp(r.endTs)],["结算价",numeric(r.exitPrice,6)],["净收益",formatMoney(r.pnl,true)]];
+ const pairs=[["账户",paper?"纸面回测":"实盘账户"],["策略",strategyLabels[orderStrategy(r.strategy)]],["方向",r.direction==="UP"?"↑ 看涨":r.direction==="DOWN"?"↓ 看跌":"—"],["金额",formatMoney(r.amount)],["开仓时间",stamp(r.openTs)],["开仓价",numeric(r.entryPrice,6)],["结算时间",stamp(r.endTs)],["结算价",numeric(r.exitPrice,6)],["净收益",formatMoney(r.pnl,true)]];
  if(!paper)pairs.push(["与本次回测",liveLabel(r)]);
  for(const [k,v] of pairs){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=v;
   if(k==="方向")dd.className=r.direction==="UP"?"up":r.direction==="DOWN"?"down":"";
@@ -123,7 +125,7 @@ function renderOrders(orders,paper){
  for(const r of list.slice(orderPage*size,(orderPage+1)*size)){
   const tr=document.createElement("tr");tr.tabIndex=0;tr.setAttribute("aria-haspopup","dialog");
   const start=orderCell(tr,"");const em=document.createElement("em");em.textContent=date(r.openTs);start.append(em,document.createTextNode(time(r.openTs)));
-  const strategy=orderCell(tr,"");const badge=document.createElement("span");badge.className="strategy-pill "+(["A","B","C"].includes(r.strategy)?r.strategy:"unknown");badge.textContent=strategyLabels[r.strategy]||strategyLabels.unknown;strategy.append(badge);
+  const id=orderStrategy(r.strategy),strategy=orderCell(tr,"");const badge=document.createElement("span");badge.className="strategy-pill "+id;badge.textContent=strategyLabels[id];strategy.append(badge);
   const side=orderCell(tr,"");const direction=document.createElement("span");direction.className="side "+(r.direction==="UP"?"up":r.direction==="DOWN"?"down":"");direction.textContent=r.direction==="UP"?"↑ 看涨":r.direction==="DOWN"?"↓ 看跌":"—";side.append(direction);
   orderCell(tr,money(r.amount));orderCell(tr,numeric(r.entryPrice));orderCell(tr,numeric(r.exitPrice));orderCell(tr,"已结算","status");
   const net=orderCell(tr,"");const b=document.createElement("b");b.className=r.pnl>0?"up":r.pnl<0?"down":"";b.textContent=money(r.pnl,true);net.append(b);
@@ -142,7 +144,7 @@ function renderTodayOrders(orders,paper){
  by("today-orders-count").textContent=today.length+" 笔 · 北京时间开仓";
  for(const r of today){
   const tr=document.createElement("tr");tr.tabIndex=0;tr.setAttribute("aria-haspopup","dialog");
-  orderCell(tr,stamp(r.openTs).slice(5,16));orderCell(tr,strategyLabels[r.strategy]||strategyLabels.unknown);
+  orderCell(tr,stamp(r.openTs).slice(5,16));orderCell(tr,strategyLabels[orderStrategy(r.strategy)]);
   orderCell(tr,sideText(r),sideClass(r));orderCell(tr,money(r.amount));orderCell(tr,numeric(r.entryPrice));orderCell(tr,numeric(r.exitPrice));
   orderCell(tr,({wins:"盈利",losses:"亏损",ties:"平局"})[r.outcome]||"—",tone(r.pnl));orderCell(tr,money(r.pnl,true),tone(r.pnl));
   tr.addEventListener("click",()=>orderDetail(r,paper));tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();orderDetail(r,paper)}});body.append(tr);
@@ -153,7 +155,7 @@ function renderTodayOrders(orders,paper){
 function replayPaper(rows, config){
  const priority={C:0,A:1,B:2};
  const selected=config.strategies;
- const stats=selected.map(id=>({id,samples:0,count:0,funding:0,cap:0,wins:0,losses:0,net:0}));
+ const stats=selected.map(id=>({id,samples:0,count:0,funding:0,wins:0,losses:0,net:0}));
  const orders=[],skipped=[];
  const candidates=rows.filter(r=>selected.includes(r.strategy)&&
    (r.strategy!=="C"||r.group===config.period)&&r.openTs>=config.start&&r.endTs<=config.end)
@@ -161,19 +163,23 @@ function replayPaper(rows, config){
  const signals=candidates.map(r=>({start:r.openTs,end:r.endTs,closed:false,
   win:r.outcome==="ties"?null:r.outcome==="wins",risk:config.stake,
   fixed:config.mode==="fixed"?config.stake:0}));
- const {results,peak}=ETHWIN_REPLAY.replay(signals,Math.round(config.initial*100),config.cap,config.end);
+ const {results,peak,peak_count:peakCount}=ETHWIN_REPLAY.replay(signals,Math.round(config.initial*100),0,config.end);
  for(const [i,r] of candidates.entries()){
   const part=stats.find(b=>b.id===r.strategy);
   part.samples++;
   const {skip,amount,profit:pnl}=results[i];
-  if(skip==="funding"){part.funding++;skipped.push({...r,reason:"可用资金不足"});continue}
-  if(skip==="exposure"){part.cap++;skipped.push({...r,reason:"超过总敞口上限"});continue}
+  if(skip){
+   if(skip==="funding")part.funding++;
+   const reason=skip==="funding"?"可用资金不足":skip==="market_closed"?"休市":"其他原因";
+   skipped.push({...r,reason});continue;
+  }
   orders.push({...r,amount,pnl:pnl/100});
   part.count++;part.net+=pnl;
   if(pnl>0)part.wins++;
   if(pnl<0)part.losses++;
  }
- return {orders,skipped,stats,peak,samples:candidates.length};
+ const funding=stats.reduce((n,b)=>n+b.funding,0);
+ return {orders,skipped,stats,peak,peakCount,funding,samples:candidates.length};
 }
 
 // A strategy can have a shorter archive than its peers. Only count pairs
@@ -273,7 +279,7 @@ function syncPeriod(){
 }
 function resetPaper(){
  by("paperInitial").value=1000;
- by("paperCap").value=0;by("paperMode").value="percent";setStakeMode();
+ by("paperMode").value="percent";setStakeMode();
  by("paperStart").value=paperRows.length?localMinute(firstOpen):"";
  by("paperEnd").value=paperRows.length?localMinute(lastEnd):"";
  for(const opt of period.options){
@@ -290,7 +296,7 @@ function resetPaper(){
  const ready=strategyInputs.some(b=>b.checked);
  by("paperApply").disabled=!ready;
  by("paper-sample").textContent=ready?
-  "样本 "+stamp(firstOpen).slice(0,16)+" 至 "+stamp(lastEnd).slice(0,16)+"（北京时间）。与控制台同源，已排除休市时段。总敞口填 0 表示不限。":
+  "样本 "+stamp(firstOpen).slice(0,16)+" 至 "+stamp(lastEnd).slice(0,16)+"（北京时间）。与控制台同源，已排除休市时段。":
   "历史样本尚未就绪，无法回测。";
  if(ready)applyPaper(liveWindow()?"sync":"all");else feedback("");
 }
@@ -307,11 +313,10 @@ function liveWindow(){
 function applyPaper(shortcut="custom"){
  if(by("paperApply").disabled)return;
  const strategies=strategyInputs.filter(b=>b.checked).map(b=>b.dataset.strategy);
- const initial=by("paperInitial").valueAsNumber,cap=by("paperCap").valueAsNumber;
+ const initial=by("paperInitial").valueAsNumber;
  const stake=by("paperStake").valueAsNumber,mode=by("paperMode").value;
  if(!strategies.length)return feedback("请至少选择一个有样本的策略。",true);
  if(!by("paperInitial").checkValidity())return feedback("初始资金需为 5 至 10,000,000 U，最多两位小数。",true);
- if(!by("paperCap").checkValidity())return feedback("总敞口上限需为 0 至 10,000,000 U，最多两位小数。",true);
  if(!by("paperStake").checkValidity())return feedback(mode==="fixed"?"固定注额需为 5 至 250 U 的整数。":"权益比例需为 0.01% 至 100%，最多两位小数。",true);
  let start=Date.parse(by("paperStart").value+"+08:00")/1000;
  let end=Date.parse(by("paperEnd").value+"+08:00")/1000+59;
@@ -329,14 +334,16 @@ function applyPaper(shortcut="custom"){
   start=Math.floor(start/60)*60;end=Math.floor(end/60)*60+59;
  }
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)return feedback("请填写完整的北京时间，结束时间不能早于开始时间。",true);
- config={strategies,initial,cap,mode,stake,start,end,period:period.value};
+ config={strategies,initial,mode,stake,start,end,period:period.value};
  replay=replayPaper(paperRows,config);
  storedRanges.paper=shortcut;
  rebuildComparison();
  if(isReplay()){
   range=shortcut;active("[data-range]","range",range);resetFilters();render();
  }
- feedback(!replay.samples?"该区间没有完整结算的所选策略样本。":!replay.orders.length?"全部样本因资金或敞口限制被跳过，请查看策略拆分。":"");
+ feedback(!replay.samples?"该区间没有完整结算的所选策略样本。":
+  replay.funding===replay.samples?"可用资金不足，全部样本均已跳过。":
+  !replay.orders.length?"全部样本均已跳过，请查看策略拆分。":"");
 }
 function resetFilters(){
  orderPage=0;orderFilter="all";orderSide="";by("order-side").value="";
@@ -347,14 +354,17 @@ function renderReplay(){
  for(const b of replay.stats){
   const decided=b.wins+b.losses;
   tableRow(body,[strategyLabels[b.id]+(b.id==="C"?" · "+config.period+"m":""),fmt(b.samples),fmt(b.count),
-   fmt(b.funding),fmt(b.cap),decided?(100*b.wins/decided).toFixed(1)+"%":"—",money(b.net/100,true)],{6:tone(b.net)});
+   fmt(b.funding),decided?(100*b.wins/decided).toFixed(1)+"%":"—",money(b.net/100,true)],{5:tone(b.net)});
  }
+ const other=replay.skipped.length-replay.funding;
  by("replay-summary").textContent=stamp(config.start).slice(0,16)+" 至 "+stamp(config.end).slice(0,16)+
-  " · "+replay.samples+" 笔样本 · 模拟成交 "+replay.orders.length+" 笔 · 跳过 "+(replay.samples-replay.orders.length)+" 笔";
- by("replay-peak").textContent="峰值敞口 "+numeric(replay.peak)+" U";
+  " · "+replay.samples+" 笔样本 · 模拟成交 "+replay.orders.length+" 笔 · 最多同时持仓 "+replay.peakCount+" 笔"+
+  " · 资金不足跳过 "+replay.funding+" 笔"+
+  (other?" · 其他原因跳过 "+other+" 笔":"");
+ by("replay-peak").textContent="未结占用峰值 "+numeric(replay.peak)+" U";
  by("replay-note").textContent="初始资金 "+numeric(config.initial)+" U · "+
   (config.mode==="fixed"?"每笔 "+config.stake+" U":"权益 × "+config.stake+"% 向下取整，每笔 5–250 U")+
-  " · 总敞口"+(config.cap?"上限 "+config.cap+" U":"不限")+" · 盈利 +80%，亏损 −100%，平局返还。";
+  " · 盈利 +80%，亏损 −100%，平局返还。";
 }
 
 const diffNames={same:"一致",live:"仅实盘",sim:"仅回测",direction:"方向不同",result:"胜负不同",
@@ -519,7 +529,7 @@ function render(){
  renderBacktest();renderTodayOrders(paper?orders:liveRows,paper);renderOrders(orders,paper);draw();
 }
 function active(selector,key,value){document.querySelectorAll(selector).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[key]===value)))}
-const strategyDescriptions={A:"15 分钟周期的周度 ET 开盘策略",B:"5 分钟收盘信号策略",C:"盘口优势信号策略，可选择 5 或 15 分钟周期"};
+const strategyDescriptions={A:"每 15 分钟开盘时评估",B:"每 5 分钟收线时评估",C:"可选择 5 分钟或 15 分钟周期"};
 let selectedDiscovery="A";
 function discoveryOrders(id){
  const since=rangeCut(liveSource,false);
