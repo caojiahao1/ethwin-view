@@ -48,7 +48,7 @@ const DEFAULT_LIVE=Date.parse("2026-12-25T00:00:00+08:00")/1000;
 const strategyLabels={A:"ET · 极随机树",B:"R57 · 随机森林",C:"QF · 盘口共振",D:"双 LR · 逻辑回归",unknown:"未标注策略"};
 const orderStrategy=id=>["A","B","C","D"].includes(id)?id:"unknown";
 const orderName=r=>r.strategy==="D"?({W:"周训 LR · ETH",E:"日训 LR · ETH",B:"日训 LR · BTC"}[r.lane]||strategyLabels.D):strategyLabels[orderStrategy(r.strategy)];
-let account="live",range="default",ascending=false,orderFilter="all",orderSide="",orderPage=0,points=[];
+let account="live",range="default",orderFilter="all",orderSide="",orderPage=0,points=[];
 const storedRanges={live:"default",paper:"all"};
 const tone=v=>Number.isFinite(v)&&v!==0?(v>0?"gain":"loss"):"";
 function metric(id,text,value){const e=by(id);e.textContent=text;e.classList.remove("gain","loss");if(Number.isFinite(value)&&value)e.classList.add(value>0?"gain":"loss")}
@@ -102,21 +102,6 @@ function summarize(orders,source,paper){
  }));
  return {sorted,net,principal,rate,dd,ddPct,chart,wins,losses,ties,days};
 }
-function recentLR(){
- const end=paperSource?.checkedTs;
- if(!Number.isFinite(end))return null;
- const rows=paperRows.filter(r=>r.strategy==="D"&&r.openTs>=end-7*86400&&r.endTs<=end&&r.outcome!=="ties")
-   .map(r=>({...r,pnl:r.outcome==="wins"?4:-5,amount:5}));
- if(!rows.length)return null;
- const v=summarize(rows,{details:{principal:500}},true);
- return {orders:rows.length,winRatePct:100*v.wins/rows.length,returnPct:v.rate,drawdownPct:v.ddPct};
-}
-function renderBacktest(){
- const source=snap?.accounts?.live,bt=snap?.backtest,bs=bt?.strategies||[],ls=source?.details?.strategyOverview||[],body=by("bt-body");body.replaceChildren();
- by("bt-status").textContent=bt?.checkedHour?("回测快照 "+bt.checkedHour.slice(0,16).replace("T"," ")+(bt.fresh?"":" · 历史快照")):"回测暂未同步；实盘已读数据照常展示";
- for(const sid of ["A","B","C","D"]){const b=sid==="D"?recentLR():bs.find(x=>x.group===sid),l=ls.find(x=>x.group===sid)?.recent7;
- tableRow(body,[strategyLabels[sid],fmt(b?.orders),Number.isFinite(b?.winRatePct)?b.winRatePct.toFixed(1)+"%":"—",b?.orders?percent(b.returnPct):"—",b?.orders?percent(b.drawdownPct).replace("+",""):"—",fmt(l?.orders),l?.orders?(100*l.wins/l.orders).toFixed(1)+"%":"—",l?.orders?formatMoney(l.netPnl,true):"—",l?.orders?percent(l.roiPct):"—"],{3:tone(b?.returnPct),7:tone(l?.netPnl),8:tone(l?.roiPct)});}
-}
 function orderDetail(r,paper){
  const body=by("order-detail-body");body.replaceChildren();
  const pairs=[["账户",paper?"纸面回测":"实盘账户"],["策略",orderName(r)],["方向",r.direction==="UP"?"↑ 看涨":r.direction==="DOWN"?"↓ 看跌":"—"],["金额",formatMoney(r.amount)],["开仓时间",stamp(r.openTs)],["开仓价",numeric(r.entryPrice,6)],["结算时间",stamp(r.endTs)],["结算价",numeric(r.exitPrice,6)],["净收益",formatMoney(r.pnl,true)]];
@@ -146,20 +131,45 @@ function renderOrders(orders,paper){
  by("orders-count").textContent=fmt(n);by("orders-total").textContent="共 "+fmt(n)+" 笔";by("orders-page").textContent=(orderPage+1)+" / "+pages;
  by("orders-prev").disabled=orderPage===0;by("orders-next").disabled=orderPage>=pages-1;
 }
-function renderTodayOrders(orders,paper){
- const now=Date.now()/1000;
- const start=Math.floor((now+28800)/86400)*86400-28800;
- const today=orders.filter(r=>r.openTs>=start&&r.openTs<start+86400).sort((a,b)=>b.openTs-a.openTs);
- const body=by("today-orders-body");body.replaceChildren();
- by("today-orders-count").textContent=today.length+" 笔 · 北京时间开仓";
- for(const r of today){
-  const tr=document.createElement("tr");tr.tabIndex=0;tr.setAttribute("aria-haspopup","dialog");
-  orderCell(tr,stamp(r.openTs).slice(5,16));orderCell(tr,orderName(r));
-  orderCell(tr,sideText(r),sideClass(r));orderCell(tr,money(r.amount));orderCell(tr,numeric(r.entryPrice));orderCell(tr,numeric(r.exitPrice));
-  orderCell(tr,({wins:"盈利",losses:"亏损",ties:"平局"})[r.outcome]||"—",tone(r.pnl));orderCell(tr,money(r.pnl,true),tone(r.pnl));
-  tr.addEventListener("click",()=>orderDetail(r,paper));tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();orderDetail(r,paper)}});body.append(tr);
+let formLimit=20;
+const brief=t=>stamp(t).slice(5,16).replace("-","/");
+function renderForm(sorted){
+ const list=sorted.slice(-formLimit),n=list.length,trail=by("form-trail");
+ let wins=0,losses=0,net=0,lossRun=0,longest=0,run=0,prev;
+ for(const r of list){
+  const sign=Math.sign(r.pnl);
+  net+=r.pnl;
+  if(sign>0)wins++;
+  if(sign<0)losses++;
+  lossRun=sign<0?lossRun+1:0;longest=Math.max(longest,lossRun);
+  run=sign===prev?run+1:1;prev=sign;
  }
- if(!today.length)emptyTable(body,8,paper?"所选回测区间暂无今日订单":"今日暂无已结算订单");
+ const total=wins+losses,ties=n-total;
+ const metricCell=(title,value,cls="")=>'<div><small>'+title+'</small><strong class="'+cls+'">'+value+'</strong></div>';
+ by("form-summary").innerHTML=n?
+  metricCell("最近 "+n+" 笔净收益",money(net,true)+" U",tone(net))+
+  metricCell("胜率", (total?(100*wins/total).toFixed(1)+"%":"—")+' <em>'+wins+' 胜 '+losses+' 负'+(ties?' '+ties+' 平':'')+'</em>')+
+  metricCell(prev>0?"当前连胜":prev<0?"当前连亏":"当前连平",run+' <em>笔</em>',tone(prev))+
+  metricCell("最长连亏",longest+' <em>笔</em>'):'<span class="muted">所选区间暂无已结算订单</span>';
+ trail.replaceChildren();trail.style.setProperty("--per",n>20?25:Math.min(formLimit,20));
+ trail.style.setProperty("--compact",10);
+ const help="按结算先后排列，点击查看订单";
+ by("form-help").textContent=n?help:"";
+ by("form-from").textContent=n?brief(list[0].endTs):"";
+ by("form-to").textContent=n?"最新 "+brief(list[n-1].endTs):"";
+ for(const r of list){
+  const btn=document.createElement("button");
+  btn.type="button";btn.className=tone(r.pnl);btn.textContent=r.pnl>0?"胜":r.pnl<0?"负":"平";
+  const label=brief(r.endTs)+" · "+orderName(r)+" · "+sideText(r)+" · "+money(r.pnl,true)+" U";
+  btn.setAttribute("aria-label",label);
+  btn.onpointerenter=btn.onfocus=()=>by("form-help").textContent=label;
+  btn.onpointerleave=btn.onblur=()=>by("form-help").textContent=help;
+  btn.onclick=()=>orderDetail(r,isReplay());trail.append(btn);
+ }
+ for(const btn of document.querySelectorAll("[data-last]")){
+  btn.setAttribute("aria-pressed",String(+btn.dataset.last===formLimit));
+  btn.onclick=()=>{formLimit=+btn.dataset.last;renderForm(sorted)};
+ }
 }
 // Replay closed historical candidates independently of actual trades.
 function replayPaper(rows, config){
@@ -378,7 +388,7 @@ function resetFilters(){
 }
 // Strategy breakdown: identical self-contained renderer for both static bundles.
 const splitView={sort:'default',expanded:new Set()};
-function showStrategySplit(host,source,hidden,note,view=splitView){
+function showStrategySplit(host,source,hidden,note,view=splitView,live=false){
  const specs={
   A:['ET','极随机树','#245bf5','#e7efff','开盘至末分钟收盘'],
   B:['R57','随机森林','#007d89','#dcf4f5','收盘至收盘'],
@@ -389,7 +399,7 @@ function showStrategySplit(host,source,hidden,note,view=splitView){
  const rows=source.map(b=>{
   const [id,title,ink,shade,rule]=specs[b.key]||['—','未标注策略','#61728e','#edf2fc','—'];
   const name=title+(b.key==='C'&&[5,15].includes(Number(b.period))?' · '+Number(b.period)+'m':'');
-  return {id,name,ink,shade,rule,signals:count(b.signals),orders:count(b.orders),
+  return {id,name,ink,shade,rule,stats:b.stats,signals:count(b.signals),orders:count(b.orders),
    funding:count(b.skipped_funding),rate:Number.isFinite(b.win_rate_pct)?b.win_rate_pct:null,
    pnl:Number.isFinite(b.pnl)?b.pnl:0};
  });
@@ -424,7 +434,8 @@ small,.muted,footer{font-size:12px;color:#607599}
 .name{gap:12px;font-size:14px;font-weight:600}
 .badge{display:grid;place-items:center;width:39px;height:36px;font-size:12px;font-weight:700;letter-spacing:.15px;color:var(--ink);background:var(--shade);border-radius:11px}
 .rate{gap:10px;font-weight:650}
-.ring{background:conic-gradient(#336bff calc(var(--v)*1%),#e2eaf9 0);border-radius:50%;height:32px;width:32px;display:grid;place-items:center}
+.ring{background:conic-gradient(var(--ring-color,#336bff) calc(var(--v)*1%),#e2eaf9 0);border-radius:50%;height:32px;width:32px;display:grid;place-items:center}
+.rate.loss{--ring-color:#de3445}.rate.gain{--ring-color:#1a5bf3}
 .ring:before{content:"";width:22px;height:22px;background:white;border-radius:50%}
 .counts{gap:5px;font-weight:650}
 .counts i{font-style:normal;color:#94a3be;font-weight:400}
@@ -463,19 +474,19 @@ footer span:first-child{flex:1 1 260px}
 @container (max-width:460px){.pnl b{font-size:14px}.name{font-size:12px}.summary b{font-size:16px}.sort button{padding:5px 6px}}
 @container (max-width:350px){header{flex-wrap:wrap}.summary>div{padding:0 6px}.name{gap:4px}.pnl b{font-size:12px}.counts,.rate{font-size:11px}}
 </style><article>
-<header><div class="title"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#245bf5" stroke-width="2.5" stroke-linecap="round"><path d="M4 19V9m7 10V4m7 15v-6"/></svg><h1>策略拆分</h1></div>
+<header><div class="title"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#245bf5" stroke-width="2.5" stroke-linecap="round"><path d="M4 19V9m7 10V4m7 15v-6"/></svg><h1>${live?"发现策略":"策略拆分"}</h1></div>
 <div class="sort" role="group" aria-label="策略排序"><button type="button" data-sort="default" aria-pressed="true">默认顺序</button><button type="button" data-sort="pnl" aria-pressed="false">净收益 ↓</button><button type="button" data-sort="rate" aria-pressed="false">胜率 ↓</button></div></header>
 <div class="summary" id="summary"></div>
-<div class="table"><div class="grid labels"><span>策略</span><span>下单 / 信号</span><span>胜率</span><span>净收益（U）<em>亏损 ← 0 → 盈利</em></span></div><div id="items"></div></div>
+<div class="table"><div class="grid labels"><span>策略</span><span>${live?"结算笔数":"下单 / 信号"}</span><span>胜率</span><span>净收益（U）<em>亏损 ← 0 → 盈利</em></span></div><div id="items"></div></div>
 <footer><span id="note"></span><span>点击策略查看明细</span></footer>
 </article>`;
  root.querySelector('#note').textContent=note;
  const sum=k=>rows.reduce((a,b)=>a+b[k],0);
  const money=v=>hidden?'••••':(v>0?'+':'')+v.toFixed(2);
- const tone=v=>hidden?'':v>0?'gain':v<0?'loss':'';
+ const tone=v=>hidden||Number(v.toFixed(2))===0?'':v>0?'gain':'loss';
  const max=Math.max(...rows.map(r=>Math.abs(r.pnl)),0)||1;
  const total=sum('pnl');
- root.querySelector('#summary').innerHTML='<div><small>合计净收益</small><b class="'+tone(total)+'">'+money(total)+' <small>U</small></b></div><div><small>下单 / 信号</small><b>'+sum('orders')+' <span class="light">/ '+sum('signals')+'</span></b></div><div><small>盈利策略</small><b>'+(hidden?'—':rows.filter(r=>r.pnl>0).length)+' <span class="light">/ '+rows.length+'</span></b></div><div><small>资金不足跳过</small><b>'+sum('funding')+' <small>笔</small></b></div>';
+ if(live)root.querySelector('#summary').remove();else root.querySelector('#summary').innerHTML='<div><small>合计净收益</small><b class="'+tone(total)+'">'+money(total)+' <small>U</small></b></div><div><small>下单 / 信号</small><b>'+sum('orders')+' <span class="light">/ '+sum('signals')+'</span></b></div><div><small>盈利策略</small><b>'+(hidden?'—':rows.filter(r=>r.pnl>0).length)+' <span class="light">/ '+rows.length+'</span></b></div><div><small>资金不足跳过</small><b>'+sum('funding')+' <small>笔</small></b></div>';
  const items=root.querySelector('#items'),expanded=view.expanded;
  function draw(key){
   if(hidden&&key==='pnl')key='default';
@@ -484,13 +495,13 @@ footer span:first-child{flex:1 1 260px}
    b.setAttribute('aria-pressed',String(b.dataset.sort===key));
    b.disabled=hidden&&b.dataset.sort==='pnl';
   });
-  const sorted=rows.slice();if(key!=='default')sorted.sort((a,b)=>(b[key]??-1)-(a[key]??-1));
+  const sorted=rows.slice();if(key!=='default')sorted.sort((a,b)=>(live?Number(!a.orders)-Number(!b.orders):0)||(b[key]??-1)-(a[key]??-1));
   items.innerHTML=sorted.map(r=>`<button class="grid row" aria-controls="details-${r.id}" aria-expanded="${expanded.has(r.id)}" data-id="${r.id}">
   <span class="name"><span class="badge" style="--ink:${r.ink};--shade:${r.shade}">${r.id}</span>${r.name}</span>
-  <span><span class="counts"><span class="mobile">下单 / 信号</span>${r.orders}<i>/</i><small>${r.signals}</small></span><span class="track"><i style="width:${r.signals?Math.min(100,100*r.orders/r.signals):0}%"></i></span></span>
-  <span class="rate"><span class="mobile">胜率</span><span class="ring" style="--v:${r.rate??0}"></span>${r.rate==null?"—":r.rate.toFixed(2)+"%"}</span>
-  <span class="pnl ${tone(r.pnl)}"><span class="bar"><i style="--length:${hidden?0:50*Math.abs(r.pnl)/max}%"></i></span><b>${money(r.pnl)}<span class="mobile"> U</span></b><svg class="arrow" width="15" height="15" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-  </button><div class="info" id="details-${r.id}" ${expanded.has(r.id)?'':'hidden'}><span>下单比例 <b>${r.signals?(r.orders/r.signals*100).toFixed(1)+"%":"—"}</b></span><span>未下单 <b>${Math.max(0,r.signals-r.orders)} 笔</b></span><span>资金不足跳过 <b>${r.funding} 笔</b></span><span>指数取价 <b>${r.rule}</b></span></div>`).join('');
+  ${live?`<span class="counts"><span class="mobile">结算</span>${r.orders} <small>笔</small></span>`:`<span><span class="counts"><span class="mobile">下单 / 信号</span>${r.orders}<i>/</i><small>${r.signals}</small></span><span class="track"><i style="width:${r.signals?Math.min(100,100*r.orders/r.signals):0}%"></i></span></span>`}
+  <span class="rate${tone(r.pnl)?" "+tone(r.pnl):""}"><span class="mobile">胜率</span><span class="ring" style="--v:${r.rate??0}"></span>${r.rate==null?"—":r.rate.toFixed(2)+"%"}</span>
+  <span class="pnl ${tone(r.pnl)}"><span class="bar"><i style="--length:${hidden?0:50*Math.abs(r.pnl)/max}%"></i></span><b>${live&&!r.orders?"—":money(r.pnl)}<span class="mobile"> U</span></b><svg class="arrow" width="15" height="15" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+  </button><div class="info" id="details-${r.id}" ${expanded.has(r.id)?'':'hidden'}>${live?`<span>盈利 <b>${r.stats.wins} 笔</b></span><span>亏损 <b>${r.stats.losses} 笔</b></span><span>平局 <b>${r.orders-r.stats.wins-r.stats.losses} 笔</b></span><span>累计投入 <b>${r.stats.stake.toFixed(2)} U</b></span><span>最长连亏 <b>${r.stats.longest} 笔</b></span>`:`<span>下单比例 <b>${r.signals?(r.orders/r.signals*100).toFixed(1)+"%":"—"}</b></span><span>未下单 <b>${Math.max(0,r.signals-r.orders)} 笔</b></span><span>资金不足跳过 <b>${r.funding} 笔</b></span><span>指数取价 <b>${r.rule}</b></span>`}</div>`).join('');
  }
  items.onclick=e=>{const btn=e.target.closest('.row');if(!btn)return;const id=btn.dataset.id;if(expanded.has(id))expanded.delete(id);else expanded.add(id);btn.setAttribute('aria-expanded',String(expanded.has(id)));root.getElementById('details-'+id).hidden=!expanded.has(id)};
  root.querySelectorAll('[data-sort]').forEach(btn=>btn.onclick=()=>draw(btn.dataset.sort));
@@ -681,32 +692,6 @@ monthPicker.onchange=()=>drawCalendar(monthPicker.value);
 by("cal-prev").onclick=()=>drawCalendar(calMonths[monthPicker.selectedIndex-1]);
 by("cal-next").onclick=()=>drawCalendar(calMonths[monthPicker.selectedIndex+1]);
 
-function renderDaily(days,count){
- const daily=by("daily-body");
- daily.replaceChildren();
- for(const d of ascending?days:days.slice().reverse()){
-  const decided=d.wins+d.losses;
-  const net=Math.abs(d.net)<0.005?0:d.net;
-  const row=daily.insertRow();
-  orderCell(row,d.day);
-  orderCell(row,money(net,true),tone(net));
-  const summary=orderCell(row,fmt(d.n)+" 笔","daily-result");
-  const results=document.createElement("span");
-  for(const [n,label,cls] of [[d.wins,"胜","gain"],[d.losses,"负","loss"],[d.ties,"平",""]]){
-   if(label==="平"&&!n)continue;
-   const value=document.createElement("span");
-   if(n&&cls)value.className=cls;
-   value.textContent=fmt(n)+label;
-   results.append(value);
-  }
-  summary.append(results);
-  orderCell(row,decided?(100*d.wins/decided).toFixed(1)+"%":"—");
-  orderCell(row,percent(d.roi),tone(d.roi));
-  orderCell(row,percent(d.returnPct),tone(d.returnPct));
- }
- if(!days.length)emptyTable(daily,6,"当前范围暂无已结算记录");
- by("record-count").textContent="显示 "+days.length+" 个结算日，共 "+fmt(count)+" 笔已结算";
-}
 function render(){
  const paper=account==="paper",sim=isReplay();
  by("funding-note").hidden=paper;
@@ -717,10 +702,10 @@ function render(){
  }
  const source=paper?paperSource:snap?.accounts?.live,orders=sim?(replay?.orders||[]):publicOrders(source,paper);
  by("strategy-discovery").hidden=paper;
- if(!paper)renderDiscovery();
+ if(!paper)renderDiscovery(orders);
  const s=summarize(orders,sim?{details:{principal:config?.initial}}:source,paper),n=orders.length,days=s.days;
  by("jump-compare").hidden=!paper;by("paperBar").hidden=!sim;
- by("comparison").hidden=!sim;by("paper-results").hidden=!sim||!replay;by("live-compare").hidden=sim;
+ by("comparison").hidden=!sim;by("paper-results").hidden=!sim||!replay;
  by("order-kind").textContent=sim?"全部模拟订单":"全部订单";
  if(sim)renderComparison();
  if(sim&&replay){
@@ -751,16 +736,11 @@ function render(){
  metric("best-day",percent(best?.roi),best?.roi);by("best-date").textContent=best?.day||"—";metric("worst-day",percent(worst?.roi),worst?.roi);by("worst-date").textContent=worst?.day||"—";
  metric("drawback",n&&s.ddPct!==null?s.ddPct.toFixed(2)+"%":"—");by("drawback-money").textContent=n?"最大回撤金额 "+formatMoney(s.dd):"暂无已结算记录";
  metric("max-count",days.length?fmt(Math.max(...days.map(d=>d.n)))+" 笔":"—");metric("avg-count",days.length?(n/days.length).toFixed(1)+" 笔":"—");metric("min-count",days.length?fmt(Math.min(...days.map(d=>d.n)))+" 笔":"—");
- renderDaily(days,n);renderCalendar(s.sorted);
- renderBacktest();renderTodayOrders(paper?orders:liveRows,paper);renderOrders(orders,paper);draw();
+ renderForm(s.sorted);renderCalendar(s.sorted);
+ renderOrders(orders,paper);draw();
 }
 function active(selector,key,value){document.querySelectorAll(selector).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[key]===value)))}
 const strategyDescriptions={A:"每 15 分钟开盘时评估",B:"每 5 分钟收线时评估",C:"可选择 5 分钟或 15 分钟周期",D:"周训 ETH · 日训 ETH / BTC · 10 分钟结算"};
-let selectedDiscovery="A";
-function discoveryOrders(id){
- const since=rangeCut(liveSource,false);
- return liveRows.filter(r=>r.strategy===id&&r.endTs>=since).sort((a,b)=>a.endTs-b.endTs||a.openTs-b.openTs);
-}
 function discoveryStats(rows){
  const wins=rows.filter(r=>r.outcome==="wins").length;
  const losses=rows.filter(r=>r.outcome==="losses").length;
@@ -770,48 +750,20 @@ function discoveryStats(rows){
  for(const r of rows){balance+=r.pnl;peak=Math.max(peak,balance);drawdown=Math.max(drawdown,peak-balance);streak=r.outcome==="losses"?streak+1:0;longest=Math.max(longest,streak)}
  return {wins,losses,net,stake,drawdown,longest};
 }
-function renderDiscovery(){
- const container=by("strategy-cards");container.replaceChildren();
- const rangeNames={default:"12/25 起",all:"全部",today:"今天","24h":"24小时","7":"近7天","30":"近30天"};
- by("strategy-asof").textContent=liveSource?.checkedHour?(rangeNames[range]||"当前区间")+" · 实盘快照 "+liveSource.checkedHour.slice(0,16).replace("T"," ")+" 北京时间":"暂无实盘快照";
- for(const id of ["A","B","C","D"]){
-  const rows=discoveryOrders(id),s=discoveryStats(rows),card=document.createElement("article");
-  card.className="strategy-card card";
-  const title=document.createElement("h3"),desc=document.createElement("p"),metrics=document.createElement("dl"),button=document.createElement("button");
-  title.textContent=strategyLabels[id];desc.textContent=strategyDescriptions[id];
-  for(const [label,value,amount] of [["已结算",rows.length+" 笔"],["胜率",s.wins+s.losses?(100*s.wins/(s.wins+s.losses)).toFixed(1)+"%":"—"],["净收益",rows.length?money(s.net,true)+" U":"—",s.net],["投入回报率",s.stake?percent(s.net/s.stake*100):"—",s.stake?s.net:null]]){
-   const item=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=value;dd.className=tone(amount);item.append(dt,dd);metrics.append(item);
-  }
-  button.textContent="查看策略";button.addEventListener("click",()=>showStrategy(id));card.append(title,desc,metrics,button);container.append(card);
- }
-}
-function showStrategy(id){
- selectedDiscovery=id;
- const rows=discoveryOrders(id),s=discoveryStats(rows),body=by("strategy-detail-content");body.replaceChildren();
- by("strategy-detail-title").textContent=strategyLabels[id];
- by("strategy-detail-period").textContent=rows.length?"实盘已结算 · "+stamp(rows[0].openTs).slice(0,16)+" 至 "+stamp(rows.at(-1).endTs).slice(0,16)+" 北京时间":"当前范围暂无该策略实盘订单";
- const info=document.createElement("p");info.textContent=strategyDescriptions[id]+" · "+rows.length+" 笔 · 最长连亏 "+s.longest+" 笔 · 投入回报率 "+(s.stake?percent(s.net/s.stake*100):"—");body.append(info);
- const monthly=new Map();for(const r of rows){const month=stamp(r.endTs).slice(0,7),v=monthly.get(month)||{net:0,count:0};v.net+=r.pnl;v.count++;monthly.set(month,v)}
- const heading=document.createElement("h3");heading.textContent="月度实盘净收益";body.append(heading);
- const list=document.createElement("div");list.className="strategy-months";
- for(const [month,v] of [...monthly].reverse()){const item=document.createElement("div"),label=document.createElement("span"),value=document.createElement("b");label.textContent=month+" · "+v.count+" 笔";value.textContent=money(v.net,true)+" U";value.className=tone(v.net);item.append(label,value);list.append(item)}
- if(!monthly.size)list.textContent="暂无已结算订单";body.append(list);
- const recent=document.createElement("h3");recent.textContent="近期订单";body.append(recent);
- const recentList=document.createElement("div");recentList.className="strategy-months";
- for(const r of rows.slice(-5).reverse()){const item=document.createElement("div"),label=document.createElement("span"),value=document.createElement("b");label.textContent=stamp(r.openTs).slice(5,16)+(r.strategy==="D"?" · "+orderName(r):"")+" · "+sideText(r)+" · "+({wins:"胜",losses:"负",ties:"平"}[r.outcome]||"—");value.textContent=money(r.pnl,true)+" U";value.className=tone(r.pnl);item.append(label,value);recentList.append(item)}
- if(!rows.length)recentList.textContent="暂无已结算订单";body.append(recentList);
- by("strategy-replay").disabled=!paperRows.some(r=>r.strategy===id);
- by("strategy-detail").showModal();
+const liveView={sort:"default",expanded:new Set()};
+function renderDiscovery(orders){
+ const keys=["A","B","C","D"];
+ const other=orders.filter(r=>!keys.includes(r.strategy));
+ const parts=keys.map(key=>{
+  const rows=orders.filter(r=>r.strategy===key).sort((a,b)=>a.endTs-b.endTs||a.openTs-b.openTs);
+  const stats=discoveryStats(rows),n=stats.wins+stats.losses;
+  return {key,orders:rows.length,win_rate_pct:n?100*stats.wins/n:null,pnl:stats.net,stats};
+ });
+ const note="按所选区间统计实盘已结算订单"+(other.length?" · 另有 "+other.length+" 笔未标注策略，净收益 "+money(discoveryStats(other).net,true)+" U":"");
+ showStrategySplit(by("strategy-discovery"),parts,false,note,liveView,true);
 }
 by("contact-open").onclick=()=>by("contact-dialog").showModal();
 by("contact-close").onclick=()=>by("contact-dialog").close();
-by("strategy-close").onclick=()=>by("strategy-detail").close();
-by("strategy-replay").onclick=()=>{
- by("strategy-detail").close();
- for(const box of strategyInputs)box.checked=!box.disabled&&box.dataset.strategy===selectedDiscovery;
- syncPeriod();showAccount("paper");applyPaper(liveWindow()?"sync":"all");
- location.hash="paper";by("paperBar").scrollIntoView({behavior:"smooth"});
-};
 function showAccount(next){
  if(account!==next)resetFilters();
  account=next;
@@ -833,7 +785,6 @@ window.addEventListener("hashchange",()=>showAccount(["#paper","#comparison"].in
 document.querySelectorAll("[data-range]").forEach(b=>b.addEventListener("click",()=>{if(isReplay())return applyPaper(b.dataset.range);range=b.dataset.range;storedRanges[account]=range;orderPage=0;active("[data-range]","range",range);render()}));
 document.querySelectorAll("[data-order-filter]").forEach(b=>b.addEventListener("click",()=>{orderFilter=b.dataset.orderFilter;orderPage=0;active("[data-order-filter]","orderFilter",orderFilter);render()}));
 by("order-side").addEventListener("change",e=>{orderSide=e.target.value;orderPage=0;render()});
-by("sort-date").addEventListener("click",()=>{ascending=!ascending;by("sort-date").textContent=ascending?"日期 ↑":"日期 ↓";by("sort-date").setAttribute("aria-pressed",String(ascending));render()});
 by("orders-prev").addEventListener("click",()=>{orderPage--;render()});by("orders-next").addEventListener("click",()=>{orderPage++;render()});
 by("method-open").addEventListener("click",()=>by("method").showModal());by("method-close").addEventListener("click",()=>by("method").close());by("order-close").addEventListener("click",()=>by("order-detail").close());
 by("paperMode").addEventListener("change",setStakeMode);

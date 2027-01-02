@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ETHWIN · 业绩观摩</title>
 <link rel="icon" href="./ethwin-brand.png?v=1" type="image/png"><link rel="apple-touch-icon" href="./ethwin-brand.png?v=1">
-<link rel="stylesheet" href="style.css?v=observer-v25"><script defer src="snapshot.js"></script><script defer src="history.js"></script><script defer src="replay.js?v=11"></script><script defer src="app.js?v=observer-v31"></script>
+<link rel="stylesheet" href="style.css?v=observer-v76"><script defer src="snapshot.js"></script><script defer src="history.js"></script><script defer src="replay.js?v=11"></script><script defer src="app.js?v=observer-v76"></script>
 <style>
 #strategy-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
 #strategy-cards .strategy-card{display:flex;flex-direction:column}
@@ -45,6 +45,91 @@
 #profitCalendar p{margin:10px 0 0}
 @media(max-width:940px){.cal-layout{grid-template-columns:1fr;gap:10px;padding:0 12px 12px}#profitCalendar summary{padding:15px;gap:7px}#cal-summary{order:2;width:100%}#cal-detail{padding:10px}#cal-orders button{grid-template-columns:auto 1fr auto auto;gap:5px;font-size:11px}}
 @media(max-width:550px){#cal-grid{gap:3px}#cal-grid button{height:46px;font-size:11px;border-radius:7px}#cal-grid b{font-size:clamp(9px,2.65vw,12px);letter-spacing:-.35px}#cal-grid button.long b{font-size:clamp(8px,2.1vw,10px)}.cal-line{font-size:13px}.cal-line strong{font-size:16px}}
+
+.insight{margin-bottom:20px;padding:20px 24px;min-width:0}
+.ins-head,.ins-tabs,.ins-foot,#form-trail button{display:flex;align-items:center}
+.ins-head,.ins-foot{justify-content:space-between;gap:8px}
+.ins-head h2{margin:0;display:flex;align-items:center;gap:10px;font-size:18px}
+.ins-head h2:before{content:"";width:4px;height:17px;border-radius:4px;background:var(--blue)}
+.ins-tabs{border-radius:22px;padding:3px;background:#e9effb;gap:2px}
+.ins-tabs button{padding:0 15px;height:28px;font-size:12px;color:#566e94;border:0;background:none}
+.ins-tabs [aria-pressed=true]{font-weight:650;background:white;color:var(--blue);box-shadow:0 2px 6px #5475bd22}
+.form-summary{display:grid;grid-template-columns:1.1fr 1.1fr 1fr 1fr;gap:10px;margin:15px 0 17px}
+.form-summary>div{border-left:1px solid var(--edge);padding-left:clamp(10px,3vw,45px)}
+.form-summary>div:first-child{border:0;padding:0}
+.form-summary small,.ins-foot{color:var(--sub);font-size:12px}
+.form-summary strong{font-size:21px;display:block;margin-top:3px;letter-spacing:-.3px}
+.form-summary em{font-size:13px;font-style:normal;font-weight:500;color:var(--sub)}
+#form-trail{display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:5px}
+#form-trail button{height:36px;font-size:13px;border:0;padding:0;border-radius:8px;font-weight:650;background:#e8eef6;color:#516485}
+#form-trail button.gain{background:#e0ebff;color:#1856eb}
+#form-trail button.loss{background:#ffe6ea;color:#ce283e}
+#form-trail button:hover,#form-trail button:focus-visible{box-shadow:inset 0 0 0 1px currentColor;transform:translateY(-2px)}
+.ins-foot{margin-top:9px;font-size:11px}
+#form-help{text-align:center}
+@media(max-width:880px){.insight{padding:16px}.form-summary strong{font-size:17px}.form-summary>div{padding-left:12px}#form-trail{grid-template-columns:repeat(var(--compact),minmax(0,1fr))}}
+@media(max-width:630px){.insight{padding:14px 12px}.ins-head h2{font-size:16px;gap:7px}.ins-tabs button{font-size:11px;padding:0 9px}.form-summary{grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.form-summary>div:nth-child(odd){padding-left:0;border:0}.form-summary strong{margin-top:0;font-size:18px}#form-trail{gap:3px}#form-trail button{height:31px;font-size:12px;border-radius:6px}.ins-foot{flex-wrap:wrap;font-size:10px}#form-help{order:3;flex-basis:100%}}
+#strategy-discovery{margin-bottom:20px}
+#strategy-discovery .ins-head{flex-wrap:wrap}
+.ds-controls,.ds-foot,.ds-name,.ds-rate,.ds-net,.ds-title,#ds-caption{display:flex;align-items:center}
+.ds-controls,.ds-foot,#ds-caption{gap:12px;color:var(--sub);font-size:12px;flex-wrap:wrap}
+#ds-caption{margin:12px 0 18px;gap:8px 24px}
+#ds-caption b{font-weight:600;margin-right:8px}
+.ds-controls button{padding:0 12px}
+.ds-grid{display:grid;grid-template-columns:20% 8% 10% 14% 12% minmax(0,1fr) 29px;align-items:center;gap:0}
+.ds-head{font-size:12px;color:var(--sub);padding:8px 14px;background:#edf3fcac;border-radius:9px}
+.ds-pair{border-bottom:1px solid var(--edge);padding:11px 14px;row-gap:7px;font-size:14px;cursor:pointer}
+.ds-pair:hover,.ds-pair:focus-within{background:#f6f9ff}
+.ds-name{grid-row:1/3;grid-column:1;gap:11px}
+.ds-name strong{font-size:14px}
+.ds-name small{display:block;margin-top:3px;color:var(--sub);font-size:11px}
+.ds-id{width:38px;height:36px;display:grid;place-items:center;font:bold 12px "Segoe UI",sans-serif;border-radius:11px;flex:none}
+.ds-A{background:#e4edff;color:#245bf5}.ds-B{background:#def5f4;color:#087579}.ds-C{background:#fff0d5;color:#885409}.ds-D{background:#eee8ff;color:#673bc2}
+.ds-acc{width:max-content;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+.ds-real{background:#e9effe;color:#254d9c}.ds-sim{background:#efecfc;color:#6d4ba1}
+.ds-rate{gap:9px;font-weight:600}
+.ds-ring{display:block;width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--blue) var(--value),#e1e8f5 0);position:relative}
+.ds-ring:after{content:"";position:absolute;inset:4px;background:#fbfcff;border-radius:50%}
+.ds-net{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px;text-align:right}
+.ds-track{height:10px;position:relative;background:linear-gradient(90deg,#ffebef 50%,#e3edff 50%);border-radius:5px}
+.ds-track:before{content:"";position:absolute;left:50%;width:1px;top:-3px;bottom:-3px;background:#a7b9d6;z-index:1}
+.ds-track i{display:block;position:absolute;left:50%;top:0;height:100%;background:#2865ff;width:var(--amount);border-radius:0 5px 5px 0}
+.ds-simbar i{background:repeating-linear-gradient(120deg,#608cfc 0 4px,#91b0ff 4px 6px)}
+.ds-net.loss i{left:auto;right:50%;background:#f04d59;border-radius:5px 0 0 5px}
+.ds-net.loss .ds-simbar i{background:repeating-linear-gradient(120deg,#f67482 0 4px,#fba8af 4px 6px)}
+.ds-open{grid-area:1/7/3/8;padding:0;height:30px;border:0;background:none;color:#657eac;font-size:22px;justify-self:end;width:22px}
+.ds-foot{justify-content:space-between;padding-top:14px;gap:6px;font-size:11.5px}
+.ds-line{display:contents}
+.ds-mobile{display:none}
+.ds-label{font-size:12px;color:var(--sub);margin:14px 0 5px}
+.ds-detail{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ds-detail article{padding:13px;border-radius:14px;background:#edf4ff;min-width:0}
+.ds-detail article+article{background:#f3efff}
+.ds-detail strong{display:block;font-size:19px;margin:10px 0}
+.ds-stat{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);gap:4px;margin-top:6px;flex-wrap:wrap}
+.ds-stat b{color:var(--text);font-weight:600}
+.ds-detail svg{display:block;width:100%;height:50px;margin:10px 0}
+#strategy-detail-content h3{margin:16px 0 6px}
+@media(max-width:980px){
+.ds-grid{grid-template-columns:21% 9% 10% 14% 13% minmax(0,1fr) 21px}
+.ds-pair,.ds-head{padding-inline:5px}.ds-pair{font-size:12px}.ds-name{gap:7px}.ds-id{width:32px;height:32px}.ds-net{grid-template-columns:1fr 61px;gap:4px}.ds-ring{width:20px;height:20px}.ds-name strong{font-size:13px}.ds-name small{font-size:10px}
+}
+@media(max-width:760px){
+.ds-head,.ds-controls>span{display:none}
+#ds-caption{display:grid;gap:3px;margin:10px 0;font-size:11px}
+.ds-pair{display:block;border-top:1px solid var(--edge);border-bottom:0;padding:13px 0;position:relative}
+.ds-name{gap:8px;margin-bottom:9px}.ds-name small{display:inline;margin-left:9px}.ds-id{height:27px;width:34px}
+.ds-open{position:absolute;right:0;top:11px}
+.ds-line{display:grid;grid-template-columns:46px 17% 28% 1fr;gap:5px;align-items:center;margin-top:7px}
+.ds-acc{padding:3px 7px}.ds-rate{gap:4px}.ds-rate .ds-ring{height:16px;width:16px;flex:none}.ds-ring:after{inset:3px}
+.ds-mobile{display:inline;color:var(--sub);font-size:10px;font-weight:400;margin-right:3px}
+.ds-net{grid-column:1/-1;grid-template-columns:1fr 80px;gap:10px}.ds-track{height:8px}
+.ds-net .ds-mobile{display:inline;margin:0;color:inherit}
+.ds-controls button{padding:0 8px;font-size:11px}
+.ds-returns{text-align:right}.ds-detail article{padding:10px}.ds-detail strong{font-size:16px}.ds-stat{font-size:11px}
+}
+@media(max-width:420px){.ds-controls{width:100%}.ds-controls .ins-tabs{width:100%}.ds-controls button{padding:0 6px;flex:1}.ds-controls button:first-child{flex:1.4}.ds-line{font-size:11px;grid-template-columns:38px 16% 27% 1fr;gap:4px}.ds-returns .ds-mobile{font-size:9px}.ds-net{font-size:13px}.ds-name small{font-size:10px}.ds-rate{font-weight:500}}
+
 </style>
 </head>
 <body><div class="shell">
@@ -103,11 +188,13 @@
 </div>
 </article>
 </section>
-<section class="card records console-orders" id="today-orders" aria-labelledby="today-orders-title"><div class="section-head"><div><h2 id="today-orders-title">今日订单</h2><p id="today-orders-count"></p></div></div><div class="table-scroll"><table class="orders-table"><thead><tr><th>开仓时间</th><th>策略</th><th>方向</th><th>金额 (USDT)</th><th>开仓价</th><th>结算价</th><th>结果</th><th>净收益 (USDT)</th></tr></thead><tbody id="today-orders-body"></tbody></table></div></section>
-<section class="strategy-discovery" id="strategy-discovery" aria-labelledby="strategy-heading">
- <div class="discovery-heading"><div><h2 id="strategy-heading">发现策略</h2><p>查看近期实盘表现，选择策略了解详情或开始回测</p></div><span id="strategy-asof"></span></div>
- <div id="strategy-cards" class="strategy-grid"></div>
+<section class="card insight" id="recent-form" aria-labelledby="form-heading">
+<div class="ins-head"><h2 id="form-heading">近期战绩</h2><div class="ins-tabs" role="group" aria-label="展示笔数"><button data-last="10">10 笔</button><button data-last="20" aria-pressed="true">20 笔</button><button data-last="50">50 笔</button></div></div>
+<div class="form-summary" id="form-summary"></div>
+<div id="form-trail"></div>
+<div class="ins-foot"><span id="form-from"></span><span id="form-help">按结算先后排列，点击查看订单</span><span id="form-to"></span></div>
 </section>
+<section id="strategy-discovery" aria-label="发现策略"></section>
 <section class="card records" id="comparison" hidden aria-labelledby="comparison-title">
  <div class="section-head">
   <h2 id="comparison-title">同期订单胜负差异 <span class="pill" id="diff-count"></span></h2>
@@ -128,7 +215,7 @@
 <dialog id="diff-dialog" aria-label="订单差异详情"><div class="section-head"><h2>订单差异详情</h2><button id="diff-close" type="button">关闭 ×</button></div><p id="diff-reason"></p><div id="diff-fields"></div></dialog>
 <section id="paper-results" hidden aria-label="回测策略拆分" style="margin-bottom:20px"></section>
 
-<section class="card records" id="live-compare" aria-labelledby="bt-title"><div class="section-head"><div><h2 id="bt-title">近 7 天策略表现</h2><p id="bt-status">等待回测快照</p></div><span class="pill muted">回测与实盘分列</span></div><div class="table-scroll" tabindex="0"><table><thead><tr><th>策略</th><th>回测笔数</th><th>回测胜率</th><th>回测收益率</th><th>回测最大回撤</th><th>实盘笔数</th><th>实盘胜率</th><th>实盘净收益</th><th>实盘投入回报率</th></tr></thead><tbody id="bt-body"></tbody></table></div><p class="table-foot">回测本金 500 U，每笔 5 U。双 LR 按延迟发布的已结算历史统计，周训与日训各计一笔。实盘按真实历史结算订单及策略归因统计，投入回报率以已结算投入为分母，和回测收益率分母不同。</p></section>
+
 <section class="metric-grid" aria-label="区间统计">
 <article class="card metric"><span>结算日数</span><strong id="days">—</strong><small>有结算记录的日期</small></article>
 <article class="card metric"><span>盈利日 / 亏损日</span><strong id="profit-days">—</strong><small>按当日净投入回报判断</small></article>
@@ -136,7 +223,7 @@
 <article class="card metric"><span>最差日回报</span><strong id="worst-day">—</strong><small id="worst-date">—</small></article>
 </section>
 <section class="card risk-card risk-full" aria-label="表现与波动"><div class="section-head"><div><h2>表现与波动</h2><p>当前筛选区间 · 按有结算记录的日期统计交易笔数</p></div><span class="pill muted">风险观察</span></div><div class="risk-grid"><div class="risk-row"><span>最大回撤</span><strong id="drawback">—</strong><small id="drawback-money">—</small></div><div class="risk-row"><span>最多交易笔数 / 日</span><strong id="max-count">—</strong></div><div class="risk-row"><span>平均交易笔数 / 日</span><strong id="avg-count">—</strong></div><div class="risk-row"><span>最少交易笔数 / 日</span><strong id="min-count">—</strong></div></div><p class="warning">业绩仅反映现有已结算记录，不能保证未来表现。笔数统计不含无结算日。</p></section>
-<section class="card records" aria-labelledby="records-title"><div class="section-head"><div><h2 id="records-title">结算记录</h2><p>按北京时间统计每日已结算订单</p></div><button type="button" id="sort-date" class="subtle" aria-pressed="false">日期 ↓</button></div><div class="table-scroll" tabindex="0"><table id="daily-table"><thead><tr><th scope="col">结算日期</th><th scope="col">日净收益<span>（USDT）</span></th><th scope="col">笔数与胜负</th><th scope="col">胜率</th><th scope="col">日投入回报率</th><th scope="col">累计收益率</th></tr></thead><tbody id="daily-body"></tbody></table></div><p class="table-foot" id="record-count">—</p></section>
+
 
 <section class="privacy-note"><strong>只读观摩</strong><p>实盘仅展示已结算订单，纸面回测在浏览器内使用控制台导出的脱敏历史样本，历史业绩不代表未来表现。</p></section>
 <details class="card" id="profitCalendar">
@@ -160,5 +247,5 @@
 <dialog id="method" aria-label="数据口径"><div class="section-head"><h2>数据口径</h2><button type="button" id="method-close" class="subtle">关闭 ×</button></div><dl><dt>静态回测</dt><dd>与控制台共用历史回测规则，使用控制台导出的脱敏历史信号，仅纳入开仓和结算均在区间内的已结束样本，剔除休市时段。按北京时间开仓顺序重算，先结算到期订单，再扣除未结订单占用，检查可用资金。同一时刻依次处理 QF · 盘口共振、ET · 极随机树、R57 · 随机森林、双 LR（周训优先）。资金足够时可同时持仓，不足时跳过该笔。盈利按注额的 80% 计算，亏损扣除注额，平局返还。只在本页计算，不同步控制台。样本数包含因资金不足而跳过的候选记录。没有可靠结算结果的记录不参与回测。</dd><dt>收益率</dt><dd>实盘各区间统一按 1,000 U 计算。区间收益率 = 区间已结算净收益 ÷ 1,000 U；每日累计收益率使用区间起点至当日的已结算净收益。当前权益取自全账户快照，不用于反推区间收益。纸面回测按所填初始本金计算。</dd><dt>投入回报率</dt><dd>已结算净收益 ÷ 已结算投入本金；累计回报率使用从记录开始的累计投入作分母，并非以账户净值为分母。</dd><dt>胜率</dt><dd>盈利笔数 ÷（盈利笔数 + 亏损笔数）；平局参与结算笔数统计但不计入胜率。</dd><dt>最大回撤</dt><dd>实盘以 1,000 U 加区间累计净收益计算逐笔权益。每次结算后，计算权益相对区间内此前最高权益（含起始本金）的跌幅，取最大值。最大回撤金额按累计净收益从高点到后续低点的最大跌幅计算，两者可能出现在不同时段。纸面回测的回撤率按最大回撤金额除以区间最高权益计算。</dd><dt>同步和数据限制</dt><dd>权益为全账户快照，净收益随区间调整；默认实盘从北京时间 2026-12-25 00:00 起；逐笔曲线按结算时间累计，订单展示开仓/结算时间、策略、方向、投入、价格及盈亏，但不公开订单 ID、未结算订单、实时信号或模型参数。“未标注策略”表示无法确认归因。回测仅为历史模拟，实盘为已结算真实账户记录。</dd></dl></dialog>
 <dialog id="contact-dialog" aria-labelledby="contact-title"><div class="section-head"><h2 id="contact-title">联系作者</h2><button type="button" id="contact-close">关闭 ×</button></div><div class="contact-details"><div><span>QQ</span><strong>752465849</strong></div><div><span>电话</span><a href="tel:17687141335">17687141335</a></div></div></dialog>
 <dialog id="order-detail" aria-label="订单详情"><div class="section-head"><h2>订单详情</h2><button type="button" class="subtle" id="order-close">关闭 ×</button></div><dl id="order-detail-body"></dl></dialog>
-<dialog id="strategy-detail" aria-labelledby="strategy-detail-title"><div class="section-head"><div><h2 id="strategy-detail-title"></h2><p id="strategy-detail-period"></p></div><button type="button" id="strategy-close">关闭 ×</button></div><div id="strategy-detail-content"></div><button type="button" id="strategy-replay">用此策略回测</button></dialog>
+
 </body></html>
