@@ -482,6 +482,87 @@ by("same-window").onclick=()=>{
  const previous=config;applyPaper("sync");
  if(config===previous){by("paper-config").open=true;by("paperBar").scrollIntoView()}
 };
+// The calendar follows the equity range, independently of order-table filters.
+const calState={live:{open:false},paper:{open:true}};
+const calendar=by("profitCalendar"),monthPicker=by("cal-month");
+let calDays=new Map(),calMonths=[],calAccount;
+function renderCalendar(orders){
+ if(calAccount!==account){
+  if(calAccount)calState[calAccount].open=calendar.open;
+  calAccount=account;calendar.open=calState[account].open;
+ }
+ by("cal-mode").textContent=isReplay()?"纸面回测":"实盘";
+ calDays=new Map();
+ for(const r of orders){
+  const date=stamp(r.endTs).slice(0,10);
+  if(!calDays.has(date))calDays.set(date,{net:0,rows:[]});
+  const item=calDays.get(date);item.net+=r.pnl;item.rows.push(r);
+ }
+ calMonths=[...new Set([...calDays.keys()].map(d=>d.slice(0,7)))].sort();
+ by("cal-body").hidden=!calMonths.length;
+ if(!calMonths.length){by("cal-summary").textContent="当前区间暂无结算记录";return}
+ monthPicker.replaceChildren(...calMonths.map(m=>new Option(m.replace("-"," 年 ")+" 月",m)));
+ const state=calState[account];
+ drawCalendar(calMonths.includes(state.month)?state.month:calMonths.at(-1));
+}
+function drawCalendar(month){
+ const state=calState[account],i=calMonths.indexOf(month);
+ if(i<0)return;
+ state.month=month;monthPicker.value=month;
+ by("cal-prev").disabled=i===0;by("cal-next").disabled=i===calMonths.length-1;
+ const dates=[...calDays.keys()].filter(d=>d.startsWith(month)).sort();
+ if(!dates.includes(state.date))state.date=dates.at(-1);
+ const total=dates.reduce((a,d)=>a+calDays.get(d).net,0);
+ const count=dates.reduce((a,d)=>a+calDays.get(d).rows.length,0);
+ by("cal-summary").textContent=month+" · "+dates.length+" 个结算日 · "+count+" 笔 · "+money(total,true)+" U";
+ const grid=by("cal-grid");grid.replaceChildren();
+ const [year,m]=month.split("-").map(Number);
+ const offset=(new Date(Date.UTC(year,m-1,1)).getUTCDay()+6)%7;
+ const days=new Date(Date.UTC(year,m,0)).getUTCDate();
+ for(const w of "一二三四五六日"){
+  const span=document.createElement("span");span.textContent=w;grid.append(span);
+ }
+ for(let j=1;j<=days;j++){
+  const date=month+"-"+String(j).padStart(2,"0"),item=calDays.get(date);
+  const button=document.createElement("button"),amount=document.createElement("b");
+  button.type="button";button.dataset.date=date;button.disabled=!item;
+  if(j===1)button.style.gridColumnStart=offset+1;
+  button.textContent=String(j);
+  const value=item?money(item.net,true).replace(/\.00$/,"").replaceAll(",",""):"—";
+  amount.textContent=value;button.append(amount);
+  button.className=tone(item?.net)+(value.length>6?" long":"");
+  button.setAttribute("aria-label",date+(item?" 净收益 "+money(item.net,true)+" U":" 无结算"));
+  button.onclick=()=>selectDay(date);
+  grid.append(button);
+ }
+ selectDay(state.date);
+}
+function selectDay(date){
+ calState[account].date=date;
+ for(const btn of by("cal-grid").querySelectorAll("button"))btn.setAttribute("aria-pressed",String(btn.dataset.date===date));
+ const {net,rows}=calDays.get(date);
+ by("cal-date").textContent=date+" · "+rows.length+" 笔";
+ metric("cal-net",money(net,true)+" U",net);
+ const parts=by("cal-parts"),list=by("cal-orders"),totals=new Map();
+ parts.replaceChildren();list.replaceChildren();
+ for(const r of rows)totals.set(orderName(r),(totals.get(orderName(r))||0)+r.pnl);
+ for(const [label,value] of totals){
+  const chip=document.createElement("span"),b=document.createElement("b");
+  chip.textContent=label+" ";b.className=tone(value);b.textContent=money(value,true);chip.append(b);parts.append(chip);
+ }
+ for(const r of [...rows].reverse()){
+  const btn=document.createElement("button");btn.type="button";btn.onclick=()=>orderDetail(r,isReplay());
+  for(const [tag,label,cls] of [["time",time(r.endTs),""],["span",orderName(r),""],["span",sideText(r),r.direction==="UP"?"gain":r.direction==="DOWN"?"loss":""],["b",money(r.pnl,true),tone(r.pnl)]]){
+   const el=document.createElement(tag);el.textContent=label;el.className=cls;btn.append(el);
+  }
+  list.append(btn);
+ }
+ list.scrollTop=0;
+}
+monthPicker.onchange=()=>drawCalendar(monthPicker.value);
+by("cal-prev").onclick=()=>drawCalendar(calMonths[monthPicker.selectedIndex-1]);
+by("cal-next").onclick=()=>drawCalendar(calMonths[monthPicker.selectedIndex+1]);
+
 function renderDaily(days,count){
  const daily=by("daily-body");
  daily.replaceChildren();
@@ -552,7 +633,7 @@ function render(){
  metric("best-day",percent(best?.roi),best?.roi);by("best-date").textContent=best?.day||"—";metric("worst-day",percent(worst?.roi),worst?.roi);by("worst-date").textContent=worst?.day||"—";
  metric("drawback",n&&s.ddPct!==null?s.ddPct.toFixed(2)+"%":"—");by("drawback-money").textContent=n?"最大回撤金额 "+formatMoney(s.dd):"暂无已结算记录";
  metric("max-count",days.length?fmt(Math.max(...days.map(d=>d.n)))+" 笔":"—");metric("avg-count",days.length?(n/days.length).toFixed(1)+" 笔":"—");metric("min-count",days.length?fmt(Math.min(...days.map(d=>d.n)))+" 笔":"—");
- renderDaily(days,n);
+ renderDaily(days,n);renderCalendar(s.sorted);
  renderBacktest();renderTodayOrders(paper?orders:liveRows,paper);renderOrders(orders,paper);draw();
 }
 function active(selector,key,value){document.querySelectorAll(selector).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[key]===value)))}

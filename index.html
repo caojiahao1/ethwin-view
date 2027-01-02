@@ -6,13 +6,45 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ETHWIN · 业绩观摩</title>
 <link rel="icon" href="./ethwin-brand.png?v=1" type="image/png"><link rel="apple-touch-icon" href="./ethwin-brand.png?v=1">
-<link rel="stylesheet" href="style.css?v=observer-v25"><script defer src="snapshot.js"></script><script defer src="history.js"></script><script defer src="replay.js?v=11"></script><script defer src="app.js?v=observer-v29"></script>
+<link rel="stylesheet" href="style.css?v=observer-v25"><script defer src="snapshot.js"></script><script defer src="history.js"></script><script defer src="replay.js?v=11"></script><script defer src="app.js?v=observer-v30"></script>
 <style>
 #strategy-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
 #strategy-cards .strategy-card{display:flex;flex-direction:column}
 #strategy-cards .strategy-card button{margin-top:auto}
 .strategy-pill.D{background:#ede9ff;color:#5834af}
 @media(min-width:700px) and (max-width:1199px){#strategy-cards{grid-template-columns:1fr 1fr}}
+#profitCalendar{margin-bottom:20px;padding:0;overflow:hidden;font-variant-numeric:tabular-nums}
+#profitCalendar summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:19px 24px;cursor:pointer;list-style:none}
+#profitCalendar summary::-webkit-details-marker{display:none}
+#profitCalendar summary strong{font-size:18px}
+#profitCalendar summary:after{content:"⌄";font-size:18px;line-height:1;margin-left:auto;color:var(--blue)}
+#profitCalendar[open] summary:after{transform:rotate(180deg)}
+#cal-summary,#profitCalendar p{font-size:12px;color:var(--sub)}
+.cal-layout{display:grid;grid-template-columns:1.13fr 1fr;gap:24px;padding:0 24px 18px}
+.cal-layout[hidden]{display:none}
+.cal-layout>*{min-width:0}
+.cal-nav,.cal-line{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:4px 0 12px}
+.cal-nav button{font-size:22px;width:38px;padding:0;height:34px}
+.cal-nav select{font-size:14px;font-weight:600}
+#cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+#cal-grid>span{color:var(--sub);font-size:12px;padding:4px}
+#cal-grid button{padding:6px 1px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-width:0;width:100%;height:54px;border:1px solid transparent;border-radius:10px;box-shadow:none;font-weight:500;font-size:12px;background:#edf1f880;color:var(--sub)}
+#cal-grid button:disabled{opacity:.65}
+#cal-grid button.gain{background:#e3edff;color:var(--positive)}
+#cal-grid button.loss{background:#ffebee;color:var(--negative)}
+#cal-grid button[aria-pressed=true],#cal-grid button:enabled:hover{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+#cal-grid b{font-size:13px;letter-spacing:-.2px}
+#cal-detail{padding:15px;border:1px solid var(--edge);border-radius:16px;background:#ffffff7a}
+.cal-line strong{font-size:20px}
+#cal-parts{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+#cal-parts span{padding:6px 8px;background:#eef3fc;border-radius:8px}
+#cal-orders{margin-top:10px;max-height:286px;overflow:auto}
+#cal-orders button{display:grid;grid-template-columns:65px 1fr auto auto;gap:10px;text-align:left;align-items:center;white-space:normal;width:100%;border:0;border-top:1px solid var(--edge);border-radius:0;background:none;padding:12px 0;height:auto;color:var(--text);font-size:13px}
+#cal-orders button:hover{background:#eef4ff}
+#cal-orders time{color:var(--sub)}
+#profitCalendar p{margin:10px 0 0}
+@media(max-width:940px){.cal-layout{grid-template-columns:1fr;gap:10px;padding:0 12px 12px}#profitCalendar summary{padding:15px;gap:7px}#cal-summary{order:2;width:100%}#cal-detail{padding:10px}#cal-orders button{grid-template-columns:auto 1fr auto auto;gap:5px;font-size:11px}}
+@media(max-width:550px){#cal-grid{gap:3px}#cal-grid button{height:46px;font-size:11px;border-radius:7px}#cal-grid b{font-size:clamp(9px,2.65vw,12px);letter-spacing:-.35px}#cal-grid button.long b{font-size:clamp(8px,2.1vw,10px)}.cal-line{font-size:13px}.cal-line strong{font-size:16px}}
 </style>
 </head>
 <body><div class="shell">
@@ -111,6 +143,22 @@
 <section class="card records" aria-labelledby="records-title"><div class="section-head"><div><h2 id="records-title">结算记录</h2><p>按北京时间统计每日已结算订单</p></div><button type="button" id="sort-date" class="subtle" aria-pressed="false">日期 ↓</button></div><div class="table-scroll" tabindex="0"><table id="daily-table"><thead><tr><th scope="col">结算日期</th><th scope="col">日净收益<span>（USDT）</span></th><th scope="col">笔数与胜负</th><th scope="col">胜率</th><th scope="col">日投入回报率</th><th scope="col">累计收益率</th></tr></thead><tbody id="daily-body"></tbody></table></div><p class="table-foot" id="record-count">—</p></section>
 
 <section class="privacy-note"><strong>只读观摩</strong><p>实盘仅展示已结算订单，纸面回测在浏览器内使用控制台导出的脱敏历史样本，历史业绩不代表未来表现。</p></section>
+<details class="card" id="profitCalendar">
+ <summary><strong>收益日历</strong><span id="cal-mode" class="pill"></span><span id="cal-summary"></span></summary>
+ <div class="cal-layout" id="cal-body">
+  <div>
+   <div class="cal-nav"><button type="button" id="cal-prev" aria-label="上一个结算月">‹</button>
+    <select id="cal-month" aria-label="选择结算月份"></select>
+    <button type="button" id="cal-next" aria-label="下一个结算月">›</button></div>
+   <div id="cal-grid"></div>
+   <p>按北京时间结算 · 单位 U · “—” 表示所选范围内没有结算记录</p>
+  </div>
+  <section aria-label="当日结算明细" id="cal-detail">
+   <div class="cal-line" aria-live="polite"><b id="cal-date"></b><strong id="cal-net"></strong></div>
+   <div id="cal-parts"></div><div id="cal-orders"></div>
+  </section>
+ </div>
+</details>
 <section class="card records console-orders" aria-labelledby="orders-title"><div class="console-line console-actions"><h2 id="orders-title"><span id="order-kind">订单记录</span> <span id="orders-count">0</span></h2><div class="console-switch" aria-label="订单盈亏"><button type="button" data-order-filter="all" aria-pressed="true">全部</button><button type="button" data-order-filter="wins" aria-pressed="false">盈利</button><button type="button" data-order-filter="losses" aria-pressed="false">亏损</button></div><select id="order-side" aria-label="方向"><option value="">全部方向</option><option value="UP">看涨</option><option value="DOWN">看跌</option></select></div><div class="table-scroll"><table class="orders-table"><thead><tr><th>开仓时间 ↓</th><th>策略</th><th>方向</th><th>金额 (USDT)</th><th>开仓价</th><th>结算价</th><th>状态</th><th>净收益 (USDT)</th><th id="paper-match-column">与本次回测</th><th></th></tr></thead><tbody id="orders-body"></tbody></table></div><div class="orders-footer"><span id="orders-total">共 0 笔</span><button class="console-pager" id="orders-prev" type="button" aria-label="上一页">‹</button><span id="orders-page">1 / 1</span><button class="console-pager" id="orders-next" type="button" aria-label="下一页">›</button></div></section>
 </main><footer><span>ETHWIN · 业绩观摩</span><span>只读结算快照 / 非投资建议</span></footer></div>
 <dialog id="method" aria-label="数据口径"><div class="section-head"><h2>数据口径</h2><button type="button" id="method-close" class="subtle">关闭 ×</button></div><dl><dt>静态回测</dt><dd>与控制台共用历史回测规则，使用控制台导出的脱敏历史信号，仅纳入开仓和结算均在区间内的已结束样本，剔除休市时段。按北京时间开仓顺序重算，先结算到期订单，再扣除未结订单占用，检查可用资金。同一时刻依次处理 QF · 盘口共振、ET · 极随机树、R57 · 随机森林、双 LR（周训优先）。资金足够时可同时持仓，不足时跳过该笔。盈利按注额的 80% 计算，亏损扣除注额，平局返还。只在本页计算，不同步控制台。样本数包含因资金不足而跳过的候选记录。没有可靠结算结果的记录不参与回测。</dd><dt>收益率</dt><dd>实盘各区间统一按 1,000 U 计算。区间收益率 = 区间已结算净收益 ÷ 1,000 U；每日累计收益率使用区间起点至当日的已结算净收益。当前权益取自全账户快照，不用于反推区间收益。纸面回测按所填初始本金计算。</dd><dt>投入回报率</dt><dd>已结算净收益 ÷ 已结算投入本金；累计回报率使用从记录开始的累计投入作分母，并非以账户净值为分母。</dd><dt>胜率</dt><dd>盈利笔数 ÷（盈利笔数 + 亏损笔数）；平局参与结算笔数统计但不计入胜率。</dd><dt>最大回撤</dt><dd>实盘以 1,000 U 加区间累计净收益计算逐笔权益。每次结算后，计算权益相对区间内此前最高权益（含起始本金）的跌幅，取最大值。最大回撤金额按累计净收益从高点到后续低点的最大跌幅计算，两者可能出现在不同时段。纸面回测的回撤率按最大回撤金额除以区间最高权益计算。</dd><dt>同步和数据限制</dt><dd>权益为全账户快照，净收益随区间调整；默认实盘从北京时间 2026-12-25 00:00 起；逐笔曲线按结算时间累计，订单展示开仓/结算时间、策略、方向、投入、价格及盈亏，但不公开订单 ID、未结算订单、实时信号或模型参数。“未标注策略”表示无法确认归因。回测仅为历史模拟，实盘为已结算真实账户记录。</dd></dl></dialog>
