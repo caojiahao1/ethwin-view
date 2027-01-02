@@ -376,22 +376,140 @@ function resetFilters(){
  orderPage=0;orderFilter="all";orderSide="";by("order-side").value="";
  active("[data-order-filter]","orderFilter",orderFilter);
 }
-function renderReplay(){
- const body=by("replay-body");body.replaceChildren();
- for(const b of replay.stats){
-  const decided=b.wins+b.losses;
-  tableRow(body,[strategyLabels[b.id]+(b.id==="C"?" · "+config.period+"m":""),fmt(b.samples),fmt(b.count),
-   fmt(b.funding),decided?(100*b.wins/decided).toFixed(1)+"%":"—",money(b.net/100,true)],{5:tone(b.net)});
+// Strategy breakdown: identical self-contained renderer for both static bundles.
+const splitView={sort:'default',expanded:new Set()};
+function showStrategySplit(host,source,hidden,note,view=splitView){
+ const specs={
+  A:['ET','极随机树','#245bf5','#e7efff','开盘至末分钟收盘'],
+  B:['R57','随机森林','#007d89','#dcf4f5','收盘至收盘'],
+  C:['QF','盘口共振','#86560c','#fff0d2','开盘至末分钟收盘'],
+  D:['LR','逻辑回归','#6746c2','#eee8ff','周训 ETH · 日训 ETH / BTC · 开盘至开盘']
+ };
+ const count=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+ const rows=source.map(b=>{
+  const [id,title,ink,shade,rule]=specs[b.key]||['—','未标注策略','#61728e','#edf2fc','—'];
+  const name=title+(b.key==='C'&&[5,15].includes(Number(b.period))?' · '+Number(b.period)+'m':'');
+  return {id,name,ink,shade,rule,signals:count(b.signals),orders:count(b.orders),
+   funding:count(b.skipped_funding),rate:Number.isFinite(b.win_rate_pct)?b.win_rate_pct:null,
+   pnl:Number.isFinite(b.pnl)?b.pnl:0};
+ });
+ const root=host.shadowRoot||host.attachShadow({mode:'open'});
+ root.innerHTML=`<style>
+:host{display:block;min-width:0;container-type:inline-size;color:#152749;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+:host([hidden]){display:none}
+*{box-sizing:border-box}
+article{background:linear-gradient(114deg,#fffffffa,#f9fbffed);border:1px solid white;border-radius:22px;box-shadow:0 12px 42px #42669e0d;overflow:hidden}
+header,.title,.sort,.name,.rate,.pnl,.summary,footer,.counts,.info{display:flex;align-items:center}
+header{justify-content:space-between;padding:19px 24px 16px;gap:12px}
+.title{gap:10px}h1{font-size:18px;letter-spacing:.3px;margin:0}
+svg{display:block}button{background:none;color:inherit;font:inherit;border:0;cursor:pointer;padding:0}
+.sort{gap:2px;background:#edf2fc;padding:4px;border-radius:11px}
+.sort button{font-size:12px;padding:5px 14px;color:#54698e;border-radius:8px;white-space:nowrap}
+.sort button[aria-pressed=true]{background:white;color:#245bf5;font-weight:650;box-shadow:0 2px 6px #28498d1a}
+.summary{margin:0 22px 14px;background:linear-gradient(110deg,#eaf2ff,#f3f6ff 74%,#ecf5ff);border:1px solid #e5edff;border-radius:15px;padding:14px 0}
+.summary>div{padding:0 24px;flex:1;border-left:1px solid #d9e4fa;white-space:nowrap}
+.summary>div:first-child{border:0;flex:1.15}
+small,.muted,footer{font-size:12px;color:#607599}
+.summary b{display:block;font-size:22px;line-height:1.4;font-weight:650;letter-spacing:-.35px}
+.summary b small{font-size:13px;font-weight:500;letter-spacing:0}
+.summary b .light{color:#62789f;font-size:16px;font-weight:500}
+.gain{color:#1a5bf3}.loss{color:#de3445}
+.grid{display:grid;grid-template-columns:23% 17% 19% 1fr;align-items:center;gap:0;padding:0 14px}
+.table{margin:0 20px}
+.labels{height:33px;font-size:12px;color:#5c7092}
+.labels span:last-child{display:flex;justify-content:space-between;padding-right:26px}
+.labels em{font-style:normal;font-size:11px;color:#7285a8}
+.row{border-top:1px solid #e9eef7;width:100%;height:66px;text-align:left}
+.row:hover,.row[aria-expanded=true]{background:#f0f5ff;border-radius:12px}
+.name{gap:12px;font-size:14px;font-weight:600}
+.badge{display:grid;place-items:center;width:39px;height:36px;font-size:12px;font-weight:700;letter-spacing:.15px;color:var(--ink);background:var(--shade);border-radius:11px}
+.rate{gap:10px;font-weight:650}
+.ring{background:conic-gradient(#336bff calc(var(--v)*1%),#e2eaf9 0);border-radius:50%;height:32px;width:32px;display:grid;place-items:center}
+.ring:before{content:"";width:22px;height:22px;background:white;border-radius:50%}
+.counts{gap:5px;font-weight:650}
+.counts i{font-style:normal;color:#94a3be;font-weight:400}
+.counts small{font-size:13px}
+.track{height:5px;background:#e6ecf7;border-radius:10px;width:clamp(75px,9vw,132px);margin-top:6px;display:block;overflow:hidden}
+.track i{display:block;height:100%;background:#7899e4;border-radius:10px}
+.pnl{display:grid;grid-template-columns:1fr 91px 15px;gap:11px}
+.bar{height:12px;position:relative;border-radius:5px;background:linear-gradient(90deg,#feeff1 50%,#e7efff 50%)}
+.bar:before{content:"";position:absolute;left:50%;top:-6px;height:24px;width:1px;background:#a4b3cd;z-index:1}
+.bar i{position:absolute;height:100%;width:var(--length);background:#2c65fc;border-radius:0 5px 5px 0;left:50%}
+.loss .bar i{left:auto;right:50%;border-radius:5px 0 0 5px;background:#f0505c}
+.pnl b{text-align:right;font-size:16px;font-weight:650}
+.arrow{color:#8093b7;transition:transform .16s}
+.row[aria-expanded=true] .arrow{transform:rotate(90deg)}
+.info{margin:0 0 10px;gap:8px 24px;padding:13px 18px;background:#f4f7fd;border-radius:12px;flex-wrap:wrap;font-size:12px;color:#607599}
+.info b{color:#223654}.info[hidden]{display:none}
+footer{padding:13px 24px;border-top:1px solid #e9eef7;gap:10px;justify-content:space-between;flex-wrap:wrap;font-size:11px}
+.mobile{display:none}
+@container (max-width:900px){
+ .summary>div{padding:0 14px}.grid{grid-template-columns:24% 16% 18% 1fr;padding:0 6px}.table{margin:0 12px}.name{gap:7px;font-size:13px}.pnl{grid-template-columns:1fr 70px 13px;gap:6px}.rate{gap:6px}.ring{height:26px;width:26px}.ring:before{width:18px;height:18px}.summary{margin:0 12px 12px}.pnl b{font-size:14px}
+}
+@container (max-width:700px){
+ article{border-radius:17px}header{padding:15px 12px;gap:3px}h1{font-size:16px}.title{gap:5px}.title svg{width:17px}.sort button{padding:5px 8px;font-size:11px}.sort{padding:3px}
+ .summary{display:grid;grid-template-columns:1fr 1fr;padding:10px 0;row-gap:12px;margin-bottom:5px}
+ .summary>div:nth-child(odd){border:0}.summary b{font-size:18px}.summary b small{font-size:11px}.summary b .light{font-size:14px}
+ .labels{display:none}.row{position:relative;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;row-gap:10px;height:auto;padding:13px 4px}
+ .name{grid-column:1/3;grid-row:1;font-size:14px}.badge{width:35px;height:29px;border-radius:8px;font-size:11px}
+ .pnl{display:contents}.bar{grid-area:2/1/3/3;height:9px}.bar:before{top:-4px;height:17px}.pnl b{position:absolute;top:16px;right:24px;font-size:16px}.arrow{position:absolute;top:20px;right:3px}
+ .track{display:none}.counts,.rate{font-size:12px;gap:5px}.rate{justify-content:flex-end}.counts small{font-size:12px}.mobile{display:inline;font-size:11px;color:#62789f;font-weight:400}.pnl .mobile{color:inherit}
+ .ring{width:18px;height:18px}.ring:before{height:11px;width:11px}footer{padding:10px 14px}.info{padding:10px;gap:5px 12px}
+}
+@container (max-width:370px){.title svg{display:none}.sort button{padding:5px 6px}.summary>div{padding:0 9px}.mobile{font-size:10px}.counts,.rate{gap:3px}.name{font-size:13px}}
+
+.sort button:disabled{opacity:.5;cursor:default}
+footer span:first-child{flex:1 1 260px}
+@container (max-width:460px){.pnl b{font-size:14px}.name{font-size:12px}.summary b{font-size:16px}.sort button{padding:5px 6px}}
+@container (max-width:350px){header{flex-wrap:wrap}.summary>div{padding:0 6px}.name{gap:4px}.pnl b{font-size:12px}.counts,.rate{font-size:11px}}
+</style><article>
+<header><div class="title"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#245bf5" stroke-width="2.5" stroke-linecap="round"><path d="M4 19V9m7 10V4m7 15v-6"/></svg><h1>策略拆分</h1></div>
+<div class="sort" role="group" aria-label="策略排序"><button type="button" data-sort="default" aria-pressed="true">默认顺序</button><button type="button" data-sort="pnl" aria-pressed="false">净收益 ↓</button><button type="button" data-sort="rate" aria-pressed="false">胜率 ↓</button></div></header>
+<div class="summary" id="summary"></div>
+<div class="table"><div class="grid labels"><span>策略</span><span>下单 / 信号</span><span>胜率</span><span>净收益（U）<em>亏损 ← 0 → 盈利</em></span></div><div id="items"></div></div>
+<footer><span id="note"></span><span>点击策略查看明细</span></footer>
+</article>`;
+ root.querySelector('#note').textContent=note;
+ const sum=k=>rows.reduce((a,b)=>a+b[k],0);
+ const money=v=>hidden?'••••':(v>0?'+':'')+v.toFixed(2);
+ const tone=v=>hidden?'':v>0?'gain':v<0?'loss':'';
+ const max=Math.max(...rows.map(r=>Math.abs(r.pnl)),0)||1;
+ const total=sum('pnl');
+ root.querySelector('#summary').innerHTML='<div><small>合计净收益</small><b class="'+tone(total)+'">'+money(total)+' <small>U</small></b></div><div><small>下单 / 信号</small><b>'+sum('orders')+' <span class="light">/ '+sum('signals')+'</span></b></div><div><small>盈利策略</small><b>'+(hidden?'—':rows.filter(r=>r.pnl>0).length)+' <span class="light">/ '+rows.length+'</span></b></div><div><small>资金不足跳过</small><b>'+sum('funding')+' <small>笔</small></b></div>';
+ const items=root.querySelector('#items'),expanded=view.expanded;
+ function draw(key){
+  if(hidden&&key==='pnl')key='default';
+  view.sort=key;
+  root.querySelectorAll('[data-sort]').forEach(b=>{
+   b.setAttribute('aria-pressed',String(b.dataset.sort===key));
+   b.disabled=hidden&&b.dataset.sort==='pnl';
+  });
+  const sorted=rows.slice();if(key!=='default')sorted.sort((a,b)=>(b[key]??-1)-(a[key]??-1));
+  items.innerHTML=sorted.map(r=>`<button class="grid row" aria-controls="details-${r.id}" aria-expanded="${expanded.has(r.id)}" data-id="${r.id}">
+  <span class="name"><span class="badge" style="--ink:${r.ink};--shade:${r.shade}">${r.id}</span>${r.name}</span>
+  <span><span class="counts"><span class="mobile">下单 / 信号</span>${r.orders}<i>/</i><small>${r.signals}</small></span><span class="track"><i style="width:${r.signals?Math.min(100,100*r.orders/r.signals):0}%"></i></span></span>
+  <span class="rate"><span class="mobile">胜率</span><span class="ring" style="--v:${r.rate??0}"></span>${r.rate==null?"—":r.rate.toFixed(2)+"%"}</span>
+  <span class="pnl ${tone(r.pnl)}"><span class="bar"><i style="--length:${hidden?0:50*Math.abs(r.pnl)/max}%"></i></span><b>${money(r.pnl)}<span class="mobile"> U</span></b><svg class="arrow" width="15" height="15" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+  </button><div class="info" id="details-${r.id}" ${expanded.has(r.id)?'':'hidden'}><span>下单比例 <b>${r.signals?(r.orders/r.signals*100).toFixed(1)+"%":"—"}</b></span><span>未下单 <b>${Math.max(0,r.signals-r.orders)} 笔</b></span><span>资金不足跳过 <b>${r.funding} 笔</b></span><span>指数取价 <b>${r.rule}</b></span></div>`).join('');
  }
+ items.onclick=e=>{const btn=e.target.closest('.row');if(!btn)return;const id=btn.dataset.id;if(expanded.has(id))expanded.delete(id);else expanded.add(id);btn.setAttribute('aria-expanded',String(expanded.has(id)));root.getElementById('details-'+id).hidden=!expanded.has(id)};
+ root.querySelectorAll('[data-sort]').forEach(btn=>btn.onclick=()=>draw(btn.dataset.sort));
+ draw(view.sort);
+ if(!rows.length)items.innerHTML='<p class="muted" style="padding:14px">暂无策略数据</p>'
+}
+// End strategy breakdown.
+function renderReplay(){
+ const parts=replay.stats.map(b=>({
+  key:b.id,period:config.period,signals:b.samples,orders:b.count,skipped_funding:b.funding,
+  win_rate_pct:b.wins+b.losses?100*b.wins/(b.wins+b.losses):null,pnl:b.net/100
+ }));
  const other=replay.skipped.length-replay.funding;
- by("replay-summary").textContent=stamp(config.start).slice(0,16)+" 至 "+stamp(config.end).slice(0,16)+
-  " · "+replay.samples+" 笔样本 · 模拟成交 "+replay.orders.length+" 笔 · 最多同时持仓 "+replay.peakCount+" 笔"+
-  " · 资金不足跳过 "+replay.funding+" 笔"+
-  (other?" · R57 冷却跳过 "+other+" 笔":"");
- by("replay-peak").textContent="未结占用峰值 "+numeric(replay.peak)+" U";
- by("replay-note").textContent="初始资金 "+numeric(config.initial)+" U · "+
+ const note=stamp(config.start).slice(0,16)+" 至 "+stamp(config.end).slice(0,16)+
+  " · 初始 "+numeric(config.initial)+" U · "+
   (config.mode==="fixed"?"每笔 "+config.stake+" U":"权益 × "+config.stake+"% 向下取整，每笔 5–250 U")+
-  " · 盈利 +80%，亏损 −100%，平局返还。";
+  " · 最多同时持仓 "+replay.peakCount+" 笔 · 未结占用峰值 "+numeric(replay.peak)+" U"+
+  (other?" · R57 冷却跳过 "+other+" 笔":"")+" · 盈利 +80%，亏损 −100%，平局返还";
+ showStrategySplit(by("paper-results"),parts,false,note);
 }
 
 const diffNames={same:"一致",live:"仅实盘",sim:"仅回测",direction:"方向不同",result:"胜负不同",

@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>ETHWIN · 业绩观摩</title>
 <link rel="icon" href="./ethwin-brand.png?v=1" type="image/png"><link rel="apple-touch-icon" href="./ethwin-brand.png?v=1">
-<link rel="stylesheet" href="style.css?v=observer-v25"><script defer src="snapshot.js"></script><script defer src="history.js"></script><script defer src="replay.js?v=11"></script><script defer src="app.js?v=observer-v30"></script>
+<link rel="stylesheet" href="style.css?v=observer-v25"><script defer src="snapshot.js"></script><script defer src="history.js"></script><script defer src="replay.js?v=11"></script><script defer src="app.js?v=observer-v31"></script>
 <style>
 #strategy-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
 #strategy-cards .strategy-card{display:flex;flex-direction:column}
@@ -126,11 +126,7 @@
  </details>
 </section>
 <dialog id="diff-dialog" aria-label="订单差异详情"><div class="section-head"><h2>订单差异详情</h2><button id="diff-close" type="button">关闭 ×</button></div><p id="diff-reason"></p><div id="diff-fields"></div></dialog>
-<section class="card records" id="paper-results" hidden aria-label="回测策略拆分">
-  <div class="section-head"><div><h2>策略拆分</h2><p id="replay-summary"></p></div><span id="replay-peak" class="pill"></span></div>
-  <div class="table-scroll" tabindex="0"><table><thead><tr><th>策略</th><th>样本</th><th>模拟成交</th><th>资金不足</th><th>胜率</th><th>净收益 (USDT)</th></tr></thead><tbody id="replay-body"></tbody></table></div>
-  <p class="table-foot" id="replay-note"></p>
-</section>
+<section id="paper-results" hidden aria-label="回测策略拆分" style="margin-bottom:20px"></section>
 
 <section class="card records" id="live-compare" aria-labelledby="bt-title"><div class="section-head"><div><h2 id="bt-title">近 7 天策略表现</h2><p id="bt-status">等待回测快照</p></div><span class="pill muted">回测与实盘分列</span></div><div class="table-scroll" tabindex="0"><table><thead><tr><th>策略</th><th>回测笔数</th><th>回测胜率</th><th>回测收益率</th><th>回测最大回撤</th><th>实盘笔数</th><th>实盘胜率</th><th>实盘净收益</th><th>实盘投入回报率</th></tr></thead><tbody id="bt-body"></tbody></table></div><p class="table-foot">回测本金 500 U，每笔 5 U。双 LR 按延迟发布的已结算历史统计，周训与日训各计一笔。实盘按真实历史结算订单及策略归因统计，投入回报率以已结算投入为分母，和回测收益率分母不同。</p></section>
 <section class="metric-grid" aria-label="区间统计">
