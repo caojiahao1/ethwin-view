@@ -44,9 +44,10 @@ const formatMoney=(n,signed=false)=>Number.isFinite(n)?money(n,signed)+" USDT":"
 const stamp=t=>Number.isFinite(t)?new Date((t+28800)*1000).toISOString().replace("T"," ").slice(0,19):"—";
 const time=t=>stamp(t).slice(11), date=t=>stamp(t).slice(5,10).replace("-","/");
 const DEFAULT_LIVE=Date.parse("2026-12-25T00:00:00+08:00")/1000;
-// Existing snapshots and replay rows use A/B/C. The period alone never identifies a strategy.
-const strategyLabels={A:"ET · 极随机树",B:"RF · 随机森林",C:"QF · 盘口共振",unknown:"未标注策略"};
-const orderStrategy=id=>["A","B","C"].includes(id)?id:"unknown";
+// Existing snapshots and replay rows use A/B/C/D. The period alone never identifies a strategy.
+const strategyLabels={A:"ET · 极随机树",B:"R57 · 随机森林",C:"QF · 盘口共振",D:"双 LR · 逻辑回归",unknown:"未标注策略"};
+const orderStrategy=id=>["A","B","C","D"].includes(id)?id:"unknown";
+const orderName=r=>r.strategy==="D"?({W:"周训 LR · ETH",E:"日训 LR · ETH",B:"日训 LR · BTC"}[r.lane]||strategyLabels.D):strategyLabels[orderStrategy(r.strategy)];
 let account="live",range="default",ascending=false,orderFilter="all",orderSide="",orderPage=0,points=[];
 const storedRanges={live:"default",paper:"all"};
 const tone=v=>Number.isFinite(v)&&v!==0?(v>0?"gain":"loss"):"";
@@ -66,9 +67,9 @@ function publicOrders(source,paper){
  return (source?.details?.settledOrders||[]).filter(x=>x&&Number.isFinite(x.openTs)&&Number.isFinite(x.endTs)&&x.openTs<=x.endTs&&Number.isFinite(x.pnl)&&x.endTs>=since&&ok.has(x.outcome));
 }
 function summarize(orders,source,paper){
- // Console settlement ID order is 5m, orbit15, qeff.
- const rank={B:0,A:1,C:2};
- const sorted=orders.slice().sort((a,b)=>a.endTs-b.endTs||(paper?rank[a.strategy]-rank[b.strategy]:0)||a.openTs-b.openTs);
+ // Settlement uses the console's order identifiers, independently of entry priority.
+ const rank=r=>r.strategy==="D"?(r.lane==="W"?2:r.lane==="B"?0:1):({A:3,C:4,B:5}[r.strategy]??6);
+ const sorted=orders.slice().sort((a,b)=>a.endTs-b.endTs||(paper?rank(a)-rank(b):0)||a.openTs-b.openTs);
  const unit=paper?100:1;
  const totals=ETHWIN_REPLAY.metrics(sorted.map(r=>paper?Math.round(r.pnl*100):r.pnl));
  const net=totals.net/unit,peak=totals.peak/unit,dd=totals.drawdown/unit;
@@ -101,15 +102,24 @@ function summarize(orders,source,paper){
  }));
  return {sorted,net,principal,rate,dd,ddPct,chart,wins,losses,ties,days};
 }
+function recentLR(){
+ const end=paperSource?.checkedTs;
+ if(!Number.isFinite(end))return null;
+ const rows=paperRows.filter(r=>r.strategy==="D"&&r.openTs>=end-7*86400&&r.endTs<=end&&r.outcome!=="ties")
+   .map(r=>({...r,pnl:r.outcome==="wins"?4:-5,amount:5}));
+ if(!rows.length)return null;
+ const v=summarize(rows,{details:{principal:500}},true);
+ return {orders:rows.length,winRatePct:100*v.wins/rows.length,returnPct:v.rate,drawdownPct:v.ddPct};
+}
 function renderBacktest(){
  const source=snap?.accounts?.live,bt=snap?.backtest,bs=bt?.strategies||[],ls=source?.details?.strategyOverview||[],body=by("bt-body");body.replaceChildren();
  by("bt-status").textContent=bt?.checkedHour?("回测快照 "+bt.checkedHour.slice(0,16).replace("T"," ")+(bt.fresh?"":" · 历史快照")):"回测暂未同步；实盘已读数据照常展示";
- for(const sid of ["A","B","C"]){const b=bs.find(x=>x.group===sid),l=ls.find(x=>x.group===sid)?.recent7;
+ for(const sid of ["A","B","C","D"]){const b=sid==="D"?recentLR():bs.find(x=>x.group===sid),l=ls.find(x=>x.group===sid)?.recent7;
  tableRow(body,[strategyLabels[sid],fmt(b?.orders),Number.isFinite(b?.winRatePct)?b.winRatePct.toFixed(1)+"%":"—",b?.orders?percent(b.returnPct):"—",b?.orders?percent(b.drawdownPct).replace("+",""):"—",fmt(l?.orders),l?.orders?(100*l.wins/l.orders).toFixed(1)+"%":"—",l?.orders?formatMoney(l.netPnl,true):"—",l?.orders?percent(l.roiPct):"—"],{3:tone(b?.returnPct),7:tone(l?.netPnl),8:tone(l?.roiPct)});}
 }
 function orderDetail(r,paper){
  const body=by("order-detail-body");body.replaceChildren();
- const pairs=[["账户",paper?"纸面回测":"实盘账户"],["策略",strategyLabels[orderStrategy(r.strategy)]],["方向",r.direction==="UP"?"↑ 看涨":r.direction==="DOWN"?"↓ 看跌":"—"],["金额",formatMoney(r.amount)],["开仓时间",stamp(r.openTs)],["开仓价",numeric(r.entryPrice,6)],["结算时间",stamp(r.endTs)],["结算价",numeric(r.exitPrice,6)],["净收益",formatMoney(r.pnl,true)]];
+ const pairs=[["账户",paper?"纸面回测":"实盘账户"],["策略",orderName(r)],["方向",r.direction==="UP"?"↑ 看涨":r.direction==="DOWN"?"↓ 看跌":"—"],["金额",formatMoney(r.amount)],["开仓时间",stamp(r.openTs)],["开仓价",numeric(r.entryPrice,6)],["结算时间",stamp(r.endTs)],["结算价",numeric(r.exitPrice,6)],["净收益",formatMoney(r.pnl,true)]];
  if(!paper)pairs.push(["与本次回测",liveLabel(r)]);
  for(const [k,v] of pairs){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=v;
   if(k==="方向")dd.className=r.direction==="UP"?"up":r.direction==="DOWN"?"down":"";
@@ -125,7 +135,7 @@ function renderOrders(orders,paper){
  for(const r of list.slice(orderPage*size,(orderPage+1)*size)){
   const tr=document.createElement("tr");tr.tabIndex=0;tr.setAttribute("aria-haspopup","dialog");
   const start=orderCell(tr,"");const em=document.createElement("em");em.textContent=date(r.openTs);start.append(em,document.createTextNode(time(r.openTs)));
-  const id=orderStrategy(r.strategy),strategy=orderCell(tr,"");const badge=document.createElement("span");badge.className="strategy-pill "+id;badge.textContent=strategyLabels[id];strategy.append(badge);
+  const id=orderStrategy(r.strategy),strategy=orderCell(tr,"");const badge=document.createElement("span");badge.className="strategy-pill "+id;badge.textContent=orderName(r);strategy.append(badge);
   const side=orderCell(tr,"");const direction=document.createElement("span");direction.className="side "+(r.direction==="UP"?"up":r.direction==="DOWN"?"down":"");direction.textContent=r.direction==="UP"?"↑ 看涨":r.direction==="DOWN"?"↓ 看跌":"—";side.append(direction);
   orderCell(tr,money(r.amount));orderCell(tr,numeric(r.entryPrice));orderCell(tr,numeric(r.exitPrice));orderCell(tr,"已结算","status");
   const net=orderCell(tr,"");const b=document.createElement("b");b.className=r.pnl>0?"up":r.pnl<0?"down":"";b.textContent=money(r.pnl,true);net.append(b);
@@ -144,7 +154,7 @@ function renderTodayOrders(orders,paper){
  by("today-orders-count").textContent=today.length+" 笔 · 北京时间开仓";
  for(const r of today){
   const tr=document.createElement("tr");tr.tabIndex=0;tr.setAttribute("aria-haspopup","dialog");
-  orderCell(tr,stamp(r.openTs).slice(5,16));orderCell(tr,strategyLabels[orderStrategy(r.strategy)]);
+  orderCell(tr,stamp(r.openTs).slice(5,16));orderCell(tr,orderName(r));
   orderCell(tr,sideText(r),sideClass(r));orderCell(tr,money(r.amount));orderCell(tr,numeric(r.entryPrice));orderCell(tr,numeric(r.exitPrice));
   orderCell(tr,({wins:"盈利",losses:"亏损",ties:"平局"})[r.outcome]||"—",tone(r.pnl));orderCell(tr,money(r.pnl,true),tone(r.pnl));
   tr.addEventListener("click",()=>orderDetail(r,paper));tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();orderDetail(r,paper)}});body.append(tr);
@@ -153,24 +163,39 @@ function renderTodayOrders(orders,paper){
 }
 // Replay closed historical candidates independently of actual trades.
 function replayPaper(rows, config){
- const priority={C:0,A:1,B:2};
+ const priority={C:0,A:1,B:2,D:3};
  const selected=config.strategies;
  const stats=selected.map(id=>({id,samples:0,count:0,funding:0,wins:0,losses:0,net:0}));
  const orders=[],skipped=[];
  const candidates=rows.filter(r=>selected.includes(r.strategy)&&
    (r.strategy!=="C"||r.group===config.period)&&r.openTs>=config.start&&r.endTs<=config.end)
-   .sort((a,b)=>a.openTs-b.openTs||priority[a.strategy]-priority[b.strategy]);
+   .sort((a,b)=>a.openTs-b.openTs||priority[a.strategy]-priority[b.strategy]||
+     Number(b.lane==="W")-Number(a.lane==="W"));
  const signals=candidates.map(r=>({start:r.openTs,end:r.endTs,closed:false,
   win:r.outcome==="ties"?null:r.outcome==="wins",risk:config.stake,
   fixed:config.mode==="fixed"?config.stake:0}));
- const {results,peak,peak_count:peakCount}=ETHWIN_REPLAY.replay(signals,Math.round(config.initial*100),0,config.end);
+ // Mirror the console. A skipped R57 order does not start a cooldown.
+ let run;
+ const blocked=new Set();
+ for(;;){
+  run=ETHWIN_REPLAY.replay(signals,Math.round(config.initial*100),0,config.end);
+  let unlock=0,conflict=-1;
+  for(const [i,r] of candidates.entries()){
+   if(r.strategy!=="B"||run.results[i].skip)continue;
+   if(r.openTs<unlock){conflict=i;break}
+   unlock=r.endTs;
+  }
+  if(conflict<0)break;
+  signals[conflict].closed=true;blocked.add(conflict);
+ }
+ const {results,peak,peak_count:peakCount}=run;
  for(const [i,r] of candidates.entries()){
   const part=stats.find(b=>b.id===r.strategy);
   part.samples++;
   const {skip,amount,profit:pnl}=results[i];
   if(skip){
    if(skip==="funding")part.funding++;
-   const reason=skip==="funding"?"可用资金不足":skip==="market_closed"?"休市":"其他原因";
+   const reason=blocked.has(i)?"R57 冷却中":skip==="funding"?"可用资金不足":skip==="market_closed"?"休市":"其他原因";
    skipped.push({...r,reason});continue;
   }
   orders.push({...r,amount,pnl:pnl/100});
@@ -203,8 +228,10 @@ function compareOrders(history,actual,settings,simulation,checked){
   return span&&r.openTs>=Math.max(start,span.from)&&r.endTs<=Math.min(end,span.to);
  };
  const period=r=>r.strategy==="A"?900:r.strategy==="C"?Number(settings.period)*60:300;
- const compatible=(l,r)=>l.strategy===r.strategy&&Math.floor(l.openTs/period(r))===Math.floor(r.openTs/period(r))&&
-   Math.abs(l.openTs-r.openTs)<=120;
+ const compatible=(l,r)=>l.strategy===r.strategy&&(r.strategy==="D"?
+   !!r.lane&&l.lane===r.lane&&l.openTs>=r.openTs&&l.openTs-r.openTs<60:
+   Math.floor(l.openTs/period(r))===Math.floor(r.openTs/period(r))&&
+   Math.abs(l.openTs-r.openTs)<=120);
  const actualIn=known.filter(r=>r.openTs>=start&&r.endTs<=end);
  const selected=actualIn.filter(r=>settings.strategies.includes(r.strategy));
  const live=selected.filter(covered),sim=simulation.orders.filter(covered);
@@ -257,7 +284,7 @@ function selectOppositeOutcomes(records, strategy){
 let config=null,replay=null,comparison=null,diffPage=0;
 const paperSource=window.ETHWIN_HISTORY;
 const paperRows=Array.isArray(paperSource?.rows)?paperSource.rows.filter(r=>r&&Number.isFinite(r.openTs)&&
- Number.isFinite(r.endTs)&&r.endTs===r.openTs+600&&["A","B","C"].includes(r.strategy)&&
+ Number.isFinite(r.endTs)&&r.endTs===r.openTs+600&&["A","B","C","D"].includes(r.strategy)&&
  ["UP","DOWN"].includes(r.direction)&&["wins","losses","ties"].includes(r.outcome))
  .map(r=>({...r,day:stamp(r.endTs).slice(0,10)})):[];
 const strategyInputs=[...document.querySelectorAll("[data-strategy]")];
@@ -360,7 +387,7 @@ function renderReplay(){
  by("replay-summary").textContent=stamp(config.start).slice(0,16)+" 至 "+stamp(config.end).slice(0,16)+
   " · "+replay.samples+" 笔样本 · 模拟成交 "+replay.orders.length+" 笔 · 最多同时持仓 "+replay.peakCount+" 笔"+
   " · 资金不足跳过 "+replay.funding+" 笔"+
-  (other?" · 其他原因跳过 "+other+" 笔":"");
+  (other?" · R57 冷却跳过 "+other+" 笔":"");
  by("replay-peak").textContent="未结占用峰值 "+numeric(replay.peak)+" U";
  by("replay-note").textContent="初始资金 "+numeric(config.initial)+" U · "+
   (config.mode==="fixed"?"每笔 "+config.stake+" U":"权益 × "+config.stake+"% 向下取整，每笔 5–250 U")+
@@ -399,7 +426,7 @@ function showDifference(rec){
  const {l,r}=rec,body=by("diff-fields");
  body.replaceChildren();
  const lag=Math.abs(l.openTs-r.openTs);
- by("diff-reason").textContent=strategyLabels[rec.strategy]+" · "+(lag?"开仓相差 "+lag+" 秒":"同时开仓")+" · 差额 "+money(rec.delta,true)+" U";
+ by("diff-reason").textContent=orderName(rec.l||rec.r)+" · "+(lag?"开仓相差 "+lag+" 秒":"同时开仓")+" · 差额 "+money(rec.delta,true)+" U";
  const result=t=>({wins:"盈利",losses:"亏损",ties:"平局"}[t.outcome]);
  for(const [label,format] of [["",""],["开仓时间",t=>stamp(t.openTs)],["结算时间",t=>stamp(t.endTs)],
    ["方向",sideText],["注额 (U)",t=>money(t.amount)],["开仓价",t=>numeric(t.entryPrice,6)],
@@ -433,7 +460,7 @@ function renderComparison(){
   const tr=document.createElement("tr");tr.tabIndex=0;tr.setAttribute("aria-haspopup","dialog");
   const {l,r}=rec;
   orderCell(tr,stamp(l.openTs).slice(5),"diff-date");
-  orderCell(tr,strategyLabels[rec.strategy]);
+  orderCell(tr,orderName(rec.l||rec.r));
   const sameSide=l.direction===r.direction;
   orderCell(tr,sameSide?sideText(l):"方向不同",sameSide?sideClass(l):"");
   resultCell(tr,l);
@@ -529,7 +556,7 @@ function render(){
  renderBacktest();renderTodayOrders(paper?orders:liveRows,paper);renderOrders(orders,paper);draw();
 }
 function active(selector,key,value){document.querySelectorAll(selector).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[key]===value)))}
-const strategyDescriptions={A:"每 15 分钟开盘时评估",B:"每 5 分钟收线时评估",C:"可选择 5 分钟或 15 分钟周期"};
+const strategyDescriptions={A:"每 15 分钟开盘时评估",B:"每 5 分钟收线时评估",C:"可选择 5 分钟或 15 分钟周期",D:"周训 ETH · 日训 ETH / BTC · 10 分钟结算"};
 let selectedDiscovery="A";
 function discoveryOrders(id){
  const since=rangeCut(liveSource,false);
@@ -548,7 +575,7 @@ function renderDiscovery(){
  const container=by("strategy-cards");container.replaceChildren();
  const rangeNames={default:"12/25 起",all:"全部",today:"今天","24h":"24小时","7":"近7天","30":"近30天"};
  by("strategy-asof").textContent=liveSource?.checkedHour?(rangeNames[range]||"当前区间")+" · 实盘快照 "+liveSource.checkedHour.slice(0,16).replace("T"," ")+" 北京时间":"暂无实盘快照";
- for(const id of ["A","B","C"]){
+ for(const id of ["A","B","C","D"]){
   const rows=discoveryOrders(id),s=discoveryStats(rows),card=document.createElement("article");
   card.className="strategy-card card";
   const title=document.createElement("h3"),desc=document.createElement("p"),metrics=document.createElement("dl"),button=document.createElement("button");
@@ -572,7 +599,7 @@ function showStrategy(id){
  if(!monthly.size)list.textContent="暂无已结算订单";body.append(list);
  const recent=document.createElement("h3");recent.textContent="近期订单";body.append(recent);
  const recentList=document.createElement("div");recentList.className="strategy-months";
- for(const r of rows.slice(-5).reverse()){const item=document.createElement("div"),label=document.createElement("span"),value=document.createElement("b");label.textContent=stamp(r.openTs).slice(5,16)+" · "+sideText(r)+" · "+({wins:"胜",losses:"负",ties:"平"}[r.outcome]||"—");value.textContent=money(r.pnl,true)+" U";value.className=tone(r.pnl);item.append(label,value);recentList.append(item)}
+ for(const r of rows.slice(-5).reverse()){const item=document.createElement("div"),label=document.createElement("span"),value=document.createElement("b");label.textContent=stamp(r.openTs).slice(5,16)+(r.strategy==="D"?" · "+orderName(r):"")+" · "+sideText(r)+" · "+({wins:"胜",losses:"负",ties:"平"}[r.outcome]||"—");value.textContent=money(r.pnl,true)+" U";value.className=tone(r.pnl);item.append(label,value);recentList.append(item)}
  if(!rows.length)recentList.textContent="暂无已结算订单";body.append(recentList);
  by("strategy-replay").disabled=!paperRows.some(r=>r.strategy===id);
  by("strategy-detail").showModal();
